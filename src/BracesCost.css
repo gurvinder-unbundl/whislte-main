@@ -1,0 +1,159 @@
+
+.contact-img{
+    display: none;
+}
+.lp2-sec3{
+    background-color:#fff;
+}
+.s3-box{
+    width:100%;
+}
+.s3-box h3{
+    font-size:32px;
+}
+.lp2-s3-container li{
+    font-size:20px;
+    padding:10px;
+}
+.lp2-s3-container{
+    padding-block:2rem;
+}
+.lp2-sec7,.hp_sec4,.lp2-sec8,.lp2-sec9{
+    display:none;
+}
+.form-img {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: calc(55% - 100px / 2);
+}
+
+.lp2-form3 {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: calc(45% - 100px / 2);
+}
+.lp2-sec5 h2,.s3-box h3{
+    color:#7d65ac;
+}
+.lp2-sec10{
+    padding-block:32px;
+}
+.first{
+    padding-block:20px;
+    background-color:#f2faff;
+}
+.cardbox-wrapper{
+    margin-bottom: 30px;
+}
+.lp2-sec5 h2{
+    margin-top: 30px;
+}
+.threeimg{
+        flex-grow: 0;
+        flex-shrink: 0;
+        flex-basis: calc(100% / 3 - 24px * 2 / 3);
+}
+.s3-box ul{
+    padding: unset;
+}
+.lp2-sec13 h4{
+    font-weight:500;
+    margin:30px 0;
+} 
+.comparison-table h2{
+    margin-bottom:0;
+}
+.acc .acc_btn{
+    cursor: pointer;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding-right: 50px;
+    position: relative;
+}
+.acc .acc_btn:after {
+    background: url(https://whistle.in/static/media/icon_plus.65d91a59b421c26add13.svg) no-repeat 50%;
+    background-size: 80%;
+    content: "";
+    height: 40px;
+    transform: none;
+    position: absolute;
+    right: -7px;
+    top: -6px;
+    width: 40px;
+}
+.acc .acc_btn.active:after {
+    background-image: url(https://whistle.in/static/media/icon_minus.4bb9d53ccee925bcd432.svg);
+    content: "";
+    right: -7px;
+    top: -6px;
+    transform: none;
+}
+.t1{
+    /* width:90%; */
+    margin:0;
+    font-weight:500;
+    padding:10px 0;
+}
+.lp2-sec12{
+    margin-top:0;
+}
+#sec5 .rt .dv .tx{
+    padding-top:10px;
+}
+.s3-box ul li::marker{
+    color:#7d65ac;
+}
+
+@media screen and (max-width: 750px) {
+    .acc .acc_btn{
+        font-size: 18px;
+    }
+    .acc .t1{
+        font-size:14px;
+        font-weight:500;
+        width:100%;
+    }
+    .lp2-sec1 h1{
+        font-size: 24px;
+    }
+    .lp2-s3-container{
+        padding-block: 2rem;
+    }
+    .s3-box h3 {
+        font-size: 24px;
+    }
+    .lp2-s3-container li{
+        font-size:18px;
+    }
+    .s3-box ul{
+        padding:0;
+        padding-left:10px;
+    }
+    .threeimg{
+        flex-grow: 0;
+        flex-shrink: 0;
+        flex-basis: calc(100% / 1.2 - 16px / 1.2);
+}
+        .lp2-sec13 h4{
+            font-size:14px;
+        }
+}
+.form-img-wrap{
+    padding-block:50px;
+}
+.cardstyle3img {
+    margin-bottom: 20px;
+}
+.comparison-table td {
+ font-weight:500;
+}
+@media screen and (max-width: 450px){
+    .lp2-s3-container{
+        padding-block: 1rem;
+    }
+    .lp2-sec5 h2,.comparison-table h2{
+        font-size: 24px;
+    }
+    
+}

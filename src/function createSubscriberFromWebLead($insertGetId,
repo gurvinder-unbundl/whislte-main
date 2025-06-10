@@ -1,0 +1,103 @@
+function createSubscriberFromWebLead($insertGetId, $is_mdu_doctor = NULL, $crm_id) {
+    // Connect to the database (Assuming a MySQL connection is already established)
+    $conn = new mysqli('localhost', 'username', 'password', 'database');
+
+    // Fetch campaign form data
+    $campaignformData = $conn->query("SELECT * FROM leads WHERE id = $insertGetId")->fetch_assoc();
+
+    // Fetch CRM data
+    $crmData = $conn->query("SELECT * FROM lead_crm WHERE id = $crm_id")->fetch_assoc();
+
+    // Fetch doctor data based on the condition
+    if ($is_mdu_doctor == 'yes') {
+        $doctorData = $conn->query("SELECT * FROM clinic_MDUdoctors WHERE employee_code = '{$campaignformData['lead_preferred_doctor_empid']}'")->fetch_assoc();
+    } else {
+        $doctorData = $conn->query("SELECT * FROM clinic_doctors WHERE employee_code = '{$campaignformData['lead_preferred_doctor_empid']}'")->fetch_assoc();
+    }
+
+    // Fetch clinic data
+    $clinicData = $conn->query("
+        SELECT clinics.clinic_name, locations.city 
+        FROM clinics 
+        JOIN locations ON clinics.city = locations.id 
+        WHERE clinics.clinic_id = '{$campaignformData['lead_clinic']}'
+    ")->fetch_assoc();
+
+    // Prepare lead and doctor details
+    $lead_preferred_doctor = $doctorData ? $doctorData['expert_name'] : NULL;
+    $lead_clinic = $clinicData ? $clinicData['clinic_name'] : NULL;
+
+    // Prepare the data array
+    $array = [
+        "lead_id" => $campaignformData['lead_id'] ?? '',
+        "lead_created_date_time" => $campaignformData['lead_created_date_time'] ?? '',
+        "lead_campaign_name" => $campaignformData['lead_campaign_name'] ?? '',
+        "lead_campaign_key" => $campaignformData['crm_lead_campaign_key'] ?? '',
+        "lead_source" => $campaignformData['lead_source'] ?? '',
+        "lead_source_key" => $campaignformData['crm_lead_source_key'] ?? '',
+        "lead_name" => $campaignformData['lead_name'] ?? '',
+        "lead_mobile" => $campaignformData['lead_mobile'] ?? '',
+        "lead_email" => $campaignformData['lead_email'] ?? '',
+        "lead_country" => $campaignformData['lead_country'] ?? '',
+        "lead_notes" => $campaignformData['lead_notes'] ?? '',
+        "leaddoc_url" => $campaignformData['leaddoc_url'] ?? '',
+        "lead_clinic" => $lead_clinic ?? '',
+        "lead_preferred_doctor" => $lead_preferred_doctor ?? '',
+        "lead_preferred_appointment_time" => $campaignformData['lead_preferred_appointment_time'] ?? '',
+        "lead_preferred_appointment_date" => $campaignformData['lead_preferred_appointment_date'] ?? '',
+        "lead_mobile_verified" => $campaignformData['lead_mobile_verified'] ?? '',
+        "disclaimer" => $campaignformData['disclaimer'] ?? '',
+        "website_subs_flag" => 3
+    ];
+
+    // Convert the array to JSON format
+    $requestDataJson = json_encode($array, JSON_PRETTY_PRINT);
+
+    // Update the lead's doctor in the database
+    $conn->query("UPDATE LeadDashboard SET lead_preferred_doctor = '{$lead_preferred_doctor}' WHERE id = $insertGetId");
+
+    // Prepare API request for CRM
+    $authUrl = $crmData['authUrl'];
+    $verb = "POST";
+    $privateKey = $crmData['private_key'];
+    $publicKey = $crmData['public_key'];
+    $str = $verb . $authUrl . base64_encode($requestDataJson);
+
+    // Generate the HMAC hash
+    $localhash = hash_hmac('sha256', $str, $privateKey);
+
+    // Initialize cURL session
+    $curl = curl_init();
+
+    // Set cURL options
+    curl_setopt_array($curl, [
+        CURLOPT_URL => $authUrl,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS => $requestDataJson,
+        CURLOPT_HTTPHEADER => [
+            'x-hmac-from: MOBILE-APP',
+            'content-type: application/json',
+            'x-app-version: Clove-Web',
+            "X-HMAC-PUBLIC-KEY: $publicKey",
+            "X-HMAC-HASH: $localhash"
+        ]
+    ]);
+
+    // Execute cURL request
+    $response = curl_exec($curl);
+
+    // Decode the response into an associative array
+    $responseData = json_decode($response, true);
+
+    // Close cURL session
+    curl_close($curl);
+
+    // Return the response data
+    return $responseData;
+}
