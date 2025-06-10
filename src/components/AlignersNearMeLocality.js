@@ -35,7 +35,14 @@ const AlignersNearMe = () => {
   const topNavRef = useRef(null);
 
   const base = "aligners-near-me";
-  const slug = city && sublocation ? `${base}-${city.toLowerCase()}-${sublocation.toLowerCase()}` : "";
+  // const slug = city && sublocation ? `${base}-${city.toLowerCase()}-${sublocation.toLowerCase()}` : "";
+  const slug = 
+  city && sublocation &&
+  city === city.toLowerCase() &&
+  sublocation === sublocation.toLowerCase()
+    ? `${base}-${city}-${sublocation}`
+    : "";
+
 
   useEffect(() => {
     const scrollToTop = () => {
@@ -221,7 +228,7 @@ const AlignersNearMe = () => {
   return (
     <>
       <Header />
-      <DynamicWebPageSchema pageType="product" data={productCategoryData} />
+      <DynamicWebPageSchema pageType="aligners-near-me" data={{city,sublocation}} />
       <MetaTags
         title={alignersNearMeCms.meta_tag_title}
         description={alignersNearMeCms.meta_tag_description}

@@ -32,7 +32,7 @@ import PageNotFound from "./PageNotFound.js";
 
 
 const LandingPagenew = () => {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   let [stateList, setStateList] = useState([]);
   let [cityList, setCityList] = useState([]);
   const [firstGallery, setFirstGallery] = useState([]);
@@ -55,7 +55,7 @@ const LandingPagenew = () => {
   const [showLocation, setShowLocation] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [productCategoryData, setProductCategoryData] = useState([]);
-  const [isExist , setIsExist] = useState(false);
+  const [isExist , setIsExist] = useState(null);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -246,6 +246,7 @@ const LandingPagenew = () => {
 
   const isCampaignExist = async () => {
     try {
+      setLoading(true);
       const response = await axios.get(
         `${process.env.REACT_APP_API_URL}CampaignPageExist`, 
         {
@@ -257,6 +258,10 @@ const LandingPagenew = () => {
       setIsExist(response.data?.data);
     } catch (error) {
       console.error("Error fetching cities:", error);
+      setIsExist(false);
+    }
+    finally{
+      setLoading(false);
     }
   };
 
@@ -852,6 +857,14 @@ const LandingPagenew = () => {
     generateFormId();
     isCampaignExist();
   }, []);
+  useEffect(() => {
+    const initializeData = async () => {
+      setLoading(true); // Ensure loading is true at the start
+      await Promise.all([isCampaignExist(), fetchData(), getAllState()]); // Run API calls in parallel
+      generateFormId();
+    };
+    initializeData();
+  }, []);
   const slides = useMemo(() => {
     return firstGallery.map((data, index) => (
       <SwiperSlide key={data.id}>
@@ -862,9 +875,9 @@ const LandingPagenew = () => {
   return (
     <>
       <HeaderLanding />
-      { loading ? (
+      { loading || isExist === null ? (
         <Loading />
-      ) : isExist === false && loading === false? (<PageNotFound />): (
+      ) : isExist === false ? (<PageNotFound />): (
         <>
           { popupVisible && (
             <div className="popup_video">

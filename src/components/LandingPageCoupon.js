@@ -55,7 +55,7 @@ const LandingPageCoupon = () => {
   const [showLocation, setShowLocation] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [productCategoryData, setProductCategoryData] = useState([]);
-  const [isExist , setIsExist] = useState(false);
+  const [isExist , setIsExist] = useState(null);
 
   const validCoupons = [
     "WHISTLEGPAY",
@@ -286,6 +286,7 @@ const utmCampaign = urlParams.get('utm_campaign');
 
   const isCampaignExist = async () => {
     try {
+      setLoading(true);
       const response = await axios.get(
         `${process.env.REACT_APP_API_URL}CampaignPageExist`, 
         {
@@ -297,6 +298,10 @@ const utmCampaign = urlParams.get('utm_campaign');
       setIsExist(response.data?.data);
     } catch (error) {
       console.error("Error fetching cities:", error);
+      setIsExist(false);
+    }
+    finally {
+      setLoading(false); // Reset loading in finally block
     }
   };
   const cardData = [
@@ -916,17 +921,19 @@ const slides = useMemo(() => {
   }, []);
 
   useEffect(() => {
-    getAllState();
-    fetchData();
-    generateFormId();
-    isCampaignExist();
+    const initializeData = async () => {
+      setLoading(true);
+      await Promise.all([isCampaignExist(), fetchData(), getAllState()]); 
+      generateFormId();
+    };
+    initializeData();
   }, []);
   return (
     <>
       <HeaderLanding />
-      { loading ? (
+      { loading || isExist === null ? (
         <Loading />
-      ) : isExist === false && loading === false? (<PageNotFound />): (
+      ) : isExist === false ? (<PageNotFound />): (
         <>
           { popupVisible && (
             <div className="popup_video">

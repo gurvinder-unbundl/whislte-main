@@ -72,16 +72,17 @@ const containerRefs = useRef({});
   
 
  
-  const { city , sublocation } = useParams();
+  const { city } = useParams();
 // console.log("Route matched:", { city, sublocation });
 // return;
 
   let slug ;
   const base = 'aligners-near-me';
-   if (city && sublocation) {
-        slug = `${base}-${city.toLowerCase()}-${sublocation.toLowerCase()}`; // e.g., "teeth-braces-cost-delhi-vasant-kunj"
-      } else if (city) {
+ if (city) {
+      if(city === city.toLowerCase())
         slug = `${base}-${city.toLowerCase()}`; // e.g., "teeth-braces-cost-delhi"
+      else 
+      slug = null;
       } else {
         slug = base; // e.g., "teeth-braces-cost"
       }
@@ -190,9 +191,7 @@ const containerRefs = useRef({});
               let bannerGallery = [];
 
                   if (city) {
-            const slug = sublocation
-              ? `${base}-${city.toLowerCase()}-${sublocation.toLowerCase()}`
-              : `${base}-${city.toLowerCase()}`;
+            const slug =  `${base}-${city.toLowerCase()}`;
 
             bannerGallery = galleryResponse?.data?.data.filter(
               (item) => slugify(item.title) === slug
@@ -243,15 +242,15 @@ const containerRefs = useRef({});
       
       let data = cmsResponse.data.data.find((item) => item.slug === slug);
 
-      if (!data && city && sublocation) {
-        const citySlug = `${base}-${city.toLowerCase()}`;
-        data = cmsResponse.data.data.find((item) => item.slug === citySlug);
-      }
+      // if (!data && city && sublocation) {
+      //   const citySlug = `${base}-${city.toLowerCase()}`;
+      //   data = cmsResponse.data.data.find((item) => item.slug === citySlug);
+      // }
 
       // Fallback to main page if city page not found
-      if (!data && city) {
-        data = cmsResponse.data.data.find((item) => item.slug === base);
-      }
+      // if (!data && city) {
+      //   data = cmsResponse.data.data.find((item) => item.slug === base);
+      // }
 
       // Set data or handle 404
       if (data) {
@@ -267,9 +266,9 @@ const containerRefs = useRef({});
       setLoading(false);
     }
   };
-   console.log("The Mentioned Slug is :",slug);
-   console.log("Cms data of this :",alignersNearMeCms);
- 
+  //  console.log("The Mentioned Slug is :",slug);
+  //  console.log("Cms data of this :",alignersNearMeCms);
+  
 
   // Section tab start here
   useEffect(() => {
@@ -337,7 +336,7 @@ const containerRefs = useRef({});
     <>
       
       <Header />
-      <DynamicWebPageSchema pageType="product" data={productCategoryData} />
+      <DynamicWebPageSchema pageType="aligners-near-me" data={{city}} />
 
       {loading ? (
         <Loading />

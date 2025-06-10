@@ -3,115 +3,82 @@ import Footer from "./layouts/Footer.js";
 import PageNotFound from "./PageNotFound.js";
 import "./AlignerCost.css";
 import BookingAlignerCost from "./BookingAlignerCost.js";
-
 import Loading from "./Loading.js";
 import axios from "axios";
-
 import React, { useEffect, useState, useRef, useMemo } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-
 import { Swiper, SwiperSlide } from "swiper/react";
-
 import StarRatings from "react-star-ratings";
 import { OverlayLoader } from "./OverlayLoader.js";
-
-// Import Swiper styles
 import "swiper/css";
 import "swiper/css/effect-fade";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/autoplay";
-// import required modules
-
-import Faq from "./Faq.js"; // Import the Popup component
+import Faq from "./Faq.js";
 import MetaTags from "./MetaTags.js";
 import DynamicWebPageSchema from "./Schema/DynamicWebpageSchema.js";
 import ProductsDetailsTable from "./ProductsDetailsTable.js";
 
 const AlignerCost = () => {
-//   const { slug } = useParams(); // Access the id parameter from the URL
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true); // Initialize loading as true
   const [productsData, setProductsData] = useState([]);
   const [productCategoryData, setProductCategoryData] = useState([]);
   const [thirdGallery, setThirdGallery] = useState([]);
   const [firstGallery, setFirstGallery] = useState([]);
   const [galleryData, setGalleryData] = useState([]);
   const [productReviewData, setProductReviewData] = useState([]);
+  const [alignerCostCms, setAlignerCostCms] = useState(null); // Initialize as null
   const topNavRef = useRef(null);
-  const [alignerCostCms,setAlignerCostCms] = useState([]);
-
-  
-
-  const  slug='aligners';
   const { city } = useParams();
+  const slug = "aligners";
 
   useEffect(() => {
-    // Scroll to the top of the page after a short delay
     const scrollToTop = () => {
       setTimeout(() => {
         window.scrollTo(0, 0);
       }, 100);
     };
-
-    // Call the scrollToTop function when the component mounts
     scrollToTop();
   }, []);
 
-
-
-  useEffect(() => {
-    getGalleryData();
-  }, [slug]);
-
-  useEffect(() => {
-    fetchData();
-  }, [slug]);
-
-  let pid = 6;
-  let reviewpid=2;
-
-  let image_id = 215;
-   
-  
   const slugify = (text) => {
     return text
       .toString()
       .toLowerCase()
       .trim()
-      .replace(/\s+/g, '-')          
-      .replace(/[^\w\-]+/g, '')      
-      .replace(/\-\-+/g, '-');
+      .replace(/\s+/g, "-")
+      .replace(/[^\w\-]+/g, "")
+      .replace(/\-\-+/g, "-");
   };
-  
 
   const getGalleryData = async () => {
-    const galleryResponse = await axios.get(
-      `${process.env.REACT_APP_API_URL}gallery`
-    );
+    try {
+      const galleryResponse = await axios.get(`${process.env.REACT_APP_API_URL}gallery`);
+      const thirdGallery = galleryResponse.data.data.filter(
+        (item) => item.gallery_category_id === 32
+      );
+      let bannerGallery = [];
 
-    const thirdGallery = galleryResponse.data.data.filter(
-      (item) => item.gallery_category_id === 32
-    );
-    let bannerGallery = [];
+      if (city) {
+        bannerGallery = galleryResponse.data.data.filter(
+          (item) => slugify(item.title) === `aligners-cost-${city.toLowerCase()}`
+        );
+      }
 
-        if (city) {
-          bannerGallery = galleryResponse?.data?.data.filter(
-            (item) => slugify(item.title) === `aligners-cost-${city.toLowerCase()}`
-          );
-        }
+      if (bannerGallery.length === 0) {
+        bannerGallery = galleryResponse.data.data.filter(
+          (item) => item.id === 215
+        );
+      }
 
-        if (bannerGallery.length === 0) {
-          bannerGallery = galleryResponse?.data?.data.filter(
-            (item) => item.id === image_id
-          );
-        }
-
-    setFirstGallery(bannerGallery[0]);
-    setThirdGallery(thirdGallery);
-    setGalleryData(galleryResponse.data.data);
+      setFirstGallery(bannerGallery[0] || null);
+      setThirdGallery(thirdGallery);
+      setGalleryData(galleryResponse.data.data);
+    } catch (error) {
+      console.error("Error fetching gallery data:", error);
+    }
   };
-
- 
 
   const fetchData = async () => {
     try {
@@ -120,43 +87,42 @@ const AlignerCost = () => {
         productListingResponse,
         productReviewResponse,
         cmsResponse,
-       
       ] = await Promise.all([
-        axios.get(
-          `${process.env.REACT_APP_API_URL}productsListingByCatgeory/${slug}`
-        ),
-        axios.get(
-          `${process.env.REACT_APP_API_URL}productReviewByCatgeory/${reviewpid}`
-        ),
+        axios.get(`${process.env.REACT_APP_API_URL}productsListingByCatgeory/${slug}`),
+        axios.get(`${process.env.REACT_APP_API_URL}productReviewByCatgeory/2`),
         axios.get(`${process.env.REACT_APP_API_URL}cms`),
-       
       ]);
 
-      setProductsData(productListingResponse.data.data);
-      setProductReviewData(productReviewResponse.data.data);
-      // const cmsData = cmsResponse.data.data.filter(
-      //   (item) => item.slug === "aligners-cost"
-      // );
-      let cmsData = cmsResponse.data.data.find(
-        (item) => item.slug === `aligners-cost-${city?.toLowerCase()}`
-      );
-      
+      setProductsData(productListingResponse.data.data || productsDataStatic);
+      setProductReviewData(productReviewResponse.data.data || []);
+
+      let cmsData = null;
+      if (city) {
+        cmsData = cmsResponse.data.data.find(
+          (item) => item.slug === `aligners-cost-${city.toLowerCase()}`
+        );
+      }
       if (!cmsData) {
         cmsData = cmsResponse.data.data.find(
           (item) => item.slug === "aligners-cost"
         );
       }
-      setAlignerCostCms(cmsData);
+      setAlignerCostCms(cmsData || null);
     } catch (error) {
       console.error("Error fetching data:", error);
+      setAlignerCostCms(null); // Ensure null on error
     } finally {
       setLoading(false);
     }
   };
- 
- 
 
-  // Section tab start here
+  useEffect(() => {
+    const fetchAllData = async () => {
+      await Promise.all([getGalleryData(), fetchData()]);
+    };
+    fetchAllData();
+  }, [slug, city]);
+
   useEffect(() => {
     const handleScroll = () => {
       const topNav = topNavRef.current;
@@ -189,10 +155,7 @@ const AlignerCost = () => {
     };
 
     window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const scrollFunc = (prmNum) => {
@@ -214,9 +177,9 @@ const AlignerCost = () => {
       }
     }
   };
+
   const currentPageUrl = window.location.href;
 
- 
   const productsDataStatic = [
     {
       name: "Whistle Go",
@@ -241,189 +204,142 @@ const AlignerCost = () => {
     },
   ];
 
-   if(productsData.length === 0) setProductsData(productsDataStatic)
+  if (productsData.length === 0) {
+    setProductsData(productsDataStatic);
+  }
+
   return (
     <>
-      <MetaTags
-        title={alignerCostCms.meta_tag_title}
-        description={alignerCostCms.meta_tag_description}
-        keywords={alignerCostCms.meta_tag_keyword}
-        url={currentPageUrl}
-      />
+      {alignerCostCms && (
+        <MetaTags
+          title={alignerCostCms.meta_tag_title || "Aligner Cost"}
+          description={alignerCostCms.meta_tag_description || ""}
+          keywords={alignerCostCms.meta_tag_keyword || ""}
+          url={currentPageUrl}
+        />
+      )}
       <Header />
-      <DynamicWebPageSchema pageType="aligners-cost" data={alignerCostCms} />
+      {alignerCostCms && <DynamicWebPageSchema pageType="aligners-cost" data={{city}} />}
 
       {loading ? (
         <Loading />
-      ) : !loading && alignerCostCms.length === 0 ? (
+      ) : !alignerCostCms ? (
         <PageNotFound />
       ) : (
-        <>
-         
-          <div className="pgProduct ac-wrapper">
-            <section className="topbanner">
-              <div className="pc">
-                <img
-                  className="img-desktop"
-                  src={firstGallery?.image_url}
-                  alt={firstGallery?.img_alt_text}
-                  title={firstGallery?.img_title}
-                />
-                <img
-                  className="img-mobile"
-                  src={firstGallery?.mobile_img_url}
-                  alt={firstGallery?.img_alt_text}
-                  title={firstGallery?.img_title}
-                />
-              </div>
-
-              {/* <div className="container">
-                <h1>{productCategoryData?.productpage_heading}</h1>
-              </div> */}
-              <div className="call-back-form">
+        <div className="pgProduct ac-wrapper">
+          <section className="topbanner">
+            <div className="pc">
+              <img
+                className="img-desktop"
+                src={firstGallery?.image_url}
+                alt={firstGallery?.img_alt_text}
+                title={firstGallery?.img_title}
+              />
+              <img
+                className="img-mobile"
+                src={firstGallery?.mobile_img_url}
+                alt={firstGallery?.img_alt_text}
+                title={firstGallery?.img_title}
+              />
+            </div>
+            <div className="call-back-form">
               <BookingAlignerCost />
+            </div>
+          </section>
+
+          <section className="breadcrumbs" id="sec1">
+            <div className="container clearfix">
+              <div className="dv">
+                <Link to="/">Home</Link>
               </div>
-                
-            </section>
+              <div className="dv">{alignerCostCms?.title}</div>
+            </div>
+          </section>
 
-            
-            <section className="breadcrumbs" id="sec1">
-              <div className="container clearfix">
-                <div className="dv">
-                  <Link to="/">Home</Link>
-                </div>
-               
-                <div className="dv">{alignerCostCms?.title}</div>
-              </div>
-            </section>
-            <section className="section sec1 hp_sec3" id="sec2">
-              <div className="container" dangerouslySetInnerHTML={{
-                      __html: alignerCostCms?.subhedding1,
-                    }}/>
-                
-              
-            </section>
+          <section className="section sec1 hp_sec3" id="sec2">
+            <div
+              className="container"
+              dangerouslySetInnerHTML={{ __html: alignerCostCms?.subhedding1 }}
+            />
+          </section>
 
-            {/* <div id="ALIGN">
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: productCategoryData?.sec1_what_head,
-                }}
-              />
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: productCategoryData?.sec2_intro_head,
-                }}
-              />
-            </div> */}
-
-            <section id="sec3" className="section sec2">
-              <div className="container">
+          <section id="sec3" className="section sec2">
+            <div className="container">
               <ProductsDetailsTable productsData={productsData} />
-              </div>
-            </section>
-            <section id="sec4" className="section sec3">
-              <div className="container" dangerouslySetInnerHTML={{
-                __html: alignerCostCms?.subhedding2,
-              }}>
-               
-              </div>
-            </section>
+            </div>
+          </section>
 
-            <section id="sec5" className="section sec4">
-              <div className="container clearfix" dangerouslySetInnerHTML={{
-                __html: alignerCostCms?.subhedding3,
-              }}>
-               
-              </div>
-            </section>
+          <section id="sec4" className="section sec3">
+            <div
+              className="container"
+              dangerouslySetInnerHTML={{ __html: alignerCostCms?.subhedding2 }}
+            />
+          </section>
 
-          
+          <section id="sec5" className="section sec4">
+            <div
+              className="container clearfix"
+              dangerouslySetInnerHTML={{ __html: alignerCostCms?.subhedding3 }}
+            />
+          </section>
 
-            <section id="sec7" className="section sec6">
-              <div className="container" dangerouslySetInnerHTML={{
-                __html: alignerCostCms?.subhedding4,
-              }}>
-               
-              </div>
-            </section>
-            <section id="sec8" className="section sec6">
-              <div className="container" dangerouslySetInnerHTML={{
-                __html: alignerCostCms?.content,
-              }}>
-               
-              </div>
-              <div className="container">
-                <Swiper
-                  pagination={{
-                    clickable: true,
-                  }}
-                  loop={false}
-                  breakpoints={{
-                    0: {
-                      slidesPerView: 1.2,
-                      spaceBetween: 16,
-                    },
-                    767: {
-                      slidesPerView: 2.5,
-                      spaceBetween: 20,
-                    },
-                    980: {
-                      slidesPerView: 3,
-                      spaceBetween: 30,
-                    },
-                  }}
-                  className="mySwiper"
-                >
-                  {productReviewData.map((review, index) => {
-                    return (
-                      <SwiperSlide key={index}>
-                        <div className="item">
-                          <div className="nm_ct">
-                            <div className="pc">
-                              <img
-                                src={review?.user_image}
-                                alt={review?.user_name}
-                                title={review?.user_name}
-                              />
-                            </div>
-                            <div className="nm">{review.user_name}</div>
-                          </div>
-                          {/* <div className="st"> */}
-                          {/* <div className="bg"></div> */}
-                          {/* <div className="pc"><img src="/images/stars.png" /></div> */}
-                          <div className="star-rating">
-                            <StarRatings
-                              rating={parseFloat(review.rating)}
-                              starRatedColor="#ffcc35"
-                              // changeRating={changeRating}
-                              numberOfStars={5}
-                              starDimension="22px"
-                              starSpacing="3px"
-                              name="rating"
-                            />
-                          </div>
+          <section id="sec7" className="section sec6">
+            <div
+              className="container"
+              dangerouslySetInnerHTML={{ __html: alignerCostCms?.subhedding4 }}
+            />
+          </section>
 
-                          {/* </div> */}
-                          <div className="clear"></div>
-                          <div className="tx">{review.review}</div>
+          <section id="sec8" className="section sec6">
+            <div
+              className="container"
+              dangerouslySetInnerHTML={{ __html: alignerCostCms?.content }}
+            />
+            <div className="container">
+              <Swiper
+                pagination={{ clickable: true }}
+                loop={false}
+                breakpoints={{
+                  0: { slidesPerView: 1.2, spaceBetween: 16 },
+                  767: { slidesPerView: 2.5, spaceBetween: 20 },
+                  980: { slidesPerView: 3, spaceBetween: 30 },
+                }}
+                className="mySwiper"
+              >
+                {productReviewData.map((review, index) => (
+                  <SwiperSlide key={index}>
+                    <div className="item">
+                      <div className="nm_ct">
+                        <div className="pc">
+                          <img
+                            src={review?.user_image}
+                            alt={review?.user_name}
+                            title={review?.user_name}
+                          />
                         </div>
-                      </SwiperSlide>
-                    );
-                  })}
-                </Swiper>
-                {/* <Link className="btn_1">View All</Link> */}
-              </div>
-            </section>
-            <section id="sec9" className="section sec6">
-              
-            </section>
-           
-            <Faq faqCategoryId={pid} sectionId="sec10" />
-          </div>
+                        <div className="nm">{review.user_name}</div>
+                      </div>
+                      <div className="star-rating">
+                        <StarRatings
+                          rating={parseFloat(review.rating)}
+                          starRatedColor="#ffcc35"
+                          numberOfStars={5}
+                          starDimension="22px"
+                          starSpacing="3px"
+                          name="rating"
+                        />
+                      </div>
+                      <div className="clear"></div>
+                      <div className="tx">{review.review}</div>
+                    </div>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            </div>
+          </section>
 
-          
-        </>
+          <Faq faqCategoryId={6} sectionId="sec10" />
+        </div>
       )}
       <Footer />
     </>

@@ -461,6 +461,9 @@ ac-ul{
 .ac-wrapper .clinic-details h1{
    margin-top: 50px;
 }
+.ac-wrapper .clinic-section .img-mobile {
+    display : block !important;
+  }
 
 @media screen and (max-width: 768px) {
   .ac-wrapper .clinic-section .popup_call_new{
@@ -468,6 +471,7 @@ ac-ul{
        right:0;
        max-width:80%;
   }
+  
   .breadcrumbs {
      padding: 20px 0px 20px 10px;
   }

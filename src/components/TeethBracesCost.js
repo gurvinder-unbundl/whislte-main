@@ -1,4 +1,4 @@
-import Header from "./layouts/Header.js";
+  import Header from "./layouts/Header.js";
 import Footer from "./layouts/Footer.js";
 import PageNotFound from "./PageNotFound.js";
 import "./AlignerCost.css";
@@ -136,16 +136,20 @@ const AlignerCost = () => {
       // const cmsData = cmsResponse.data.data.filter(
       //   (item) => item.slug === "aligners-cost"
       // );
-      let cmsData = cmsResponse.data.data.find(
+      let cmsData = null;
+      if(city && city === city.toLowerCase()){
+       cmsData = cmsResponse.data.data.find(
         (item) => item.slug === `teeth-braces-cost-${city?.toLowerCase()}`
       );
       
-      if (!cmsData) {
+       }
+      if (!cmsData && !city) {
         cmsData = cmsResponse.data.data.find(
           (item) => item.slug === "teeth-braces-cost"
         );
       }
       setAlignerCostCms(cmsData);
+   
     } catch (error) {
       console.error("Error fetching data:", error);
     } finally {
@@ -219,18 +223,20 @@ const AlignerCost = () => {
 
   return (
     <>
-      <MetaTags
-        title={alignerCostCms.meta_tag_title}
-        description={alignerCostCms.meta_tag_description}
-        keywords={alignerCostCms.meta_tag_keyword}
-        url={currentPageUrl}
-      />
+      {alignerCostCms && (
+              <MetaTags
+                title={alignerCostCms.meta_tag_title || "Aligner Cost"}
+                description={alignerCostCms.meta_tag_description || ""}
+                keywords={alignerCostCms.meta_tag_keyword || ""}
+                url={currentPageUrl}
+              />
+            )}
       <Header />
-      <DynamicWebPageSchema pageType="product" data={productCategoryData} />
+      <DynamicWebPageSchema pageType="teeth-braces-cost" data={{city}} />
 
       {loading ? (
         <Loading />
-      ) : !loading && alignerCostCms.length === 0 ? (
+      ) : !loading && ( !alignerCostCms || alignerCostCms.length === 0 ) ? (
         <PageNotFound />
       ) : (
         <>

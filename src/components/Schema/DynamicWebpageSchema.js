@@ -78,9 +78,48 @@ const DynamicWebPageSchema = ({ pageType, data }) => {
     } else if (pageType === "faqs") {
       breadcrumbs.push({ name: "Faqs", url: data?.slug });
     }
-    else if (pageType === "aligners-cost") {
-      breadcrumbs.push({ name: data?.title, url: data?.slug });
-    }
+        else if (pageType === "aligners-cost") {
+        breadcrumbs.push(
+          { name: "Aligners Cost", url: "aligners-cost" }
+        );
+
+        if (data?.city) {
+          breadcrumbs.push({
+            name:  data.city.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" "),
+            url: `aligners-cost/${data.city.toLowerCase()}`
+          });
+        }
+      }
+      else if (pageType === "teeth-braces-cost") {
+        breadcrumbs.push(
+          { name: "Teeth Braces Cost", url: "teeth-braces-cost" }
+        );
+
+        if (data?.city) {
+          breadcrumbs.push({
+            name:  data.city.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" "),
+            url: `teeth-braces-cost/${data.city.toLowerCase()}`
+          });
+        }
+      }
+      else if (pageType === "aligners-near-me") {
+        breadcrumbs.push(
+          { name: "Aligners Near Me", url: "aligners-near-me" }
+        );
+
+        if (data?.city) {
+          breadcrumbs.push({
+            name:  data.city.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" "),
+            url: `aligners-near-me/${data.city.toLowerCase()}`
+          });
+        }
+         if (data?.sublocation) {
+          breadcrumbs.push({
+            name:  data.sublocation.split("-").map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(" "),
+            url: `aligners-near-me/${data.city.toLowerCase()}/${data.sublocation.toLowerCase()}`
+          });
+        }
+      }
 
     return breadcrumbs.map((item, index) => ({
       "@type": "ListItem",
