@@ -56,6 +56,7 @@ const LandingPageCoupon = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [productCategoryData, setProductCategoryData] = useState([]);
   const [isExist , setIsExist] = useState(null);
+  const [tableName , setTableName] = useState(null);
 
   const validCoupons = [
     "WHISTLEGPAY",
@@ -226,7 +227,7 @@ const utmCampaign = urlParams.get('utm_campaign');
   //   }
   // };
 
-  const getAllState = async () => {
+  const getAllState = async (tableName) => {
     try {
        const result = await axios.get(
         `${process.env.REACT_APP_API_URL}fetch-cities`
@@ -240,9 +241,10 @@ const utmCampaign = urlParams.get('utm_campaign');
         {
           params: {
             landing_campaign: utmCampaign,
+             table_name: tableName
           },
         }
-      );
+      );  
        if(cityDataResponse.data.data==null || cityDataResponse.data.data[0].length===0) {
         setStateList(citiesData);
        }
@@ -296,6 +298,8 @@ const utmCampaign = urlParams.get('utm_campaign');
         }
       );
       setIsExist(response.data?.data);
+      setTableName(response.data?.table_name);
+       return response.data?.table_name;
     } catch (error) {
       console.error("Error fetching cities:", error);
       setIsExist(false);
@@ -454,7 +458,7 @@ const utmCampaign = urlParams.get('utm_campaign');
 
   const params = new URLSearchParams(window.location.search);
   const landing_campaign = params.get('utm_campaign')
-  const fetchData = async () => {
+  const fetchData = async (tableName) => {
     try {
       setLoading(true);
       const galleryResponse = await axios.get(
@@ -473,7 +477,8 @@ const utmCampaign = urlParams.get('utm_campaign');
       // );
       const topData = await axios.get(`${process.env.REACT_APP_API_URL}landing-cost-sections`, {
         params: {
-          utm_campaign: landing_campaign
+          utm_campaign: landing_campaign,
+          table_name:  tableName
         }
       });
 
@@ -494,24 +499,24 @@ const utmCampaign = urlParams.get('utm_campaign');
         const imgs = [];
         if (topData.data.data[0].banner1) {
           imgs.push({
-            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner1,
-            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob1,
+            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner1,
+            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob1,
             img_title: "",
             img_alt_text: ""
           })
         }
         if (topData.data.data[0].banner2) {
           imgs.push({
-            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner2,
-            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob2,
+            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner2,
+            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob2,
             img_title: "",
             img_alt_text: ""
           })
         }
         if (topData.data.data[0].banner3) {
           imgs.push({
-            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner3,
-            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob3,
+            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner3,
+            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob3,
             img_title: "",
             img_alt_text: ""
           })
@@ -760,6 +765,7 @@ const utmCampaign = urlParams.get('utm_campaign');
   
       // Capture UTM parameters
       const urlParams = new URLSearchParams(window.location.search);
+       const locName = urlParams.get("loc");
       const dataToSend = {
         name: formData.name,
         mobile: formData.phoneNumber,
@@ -769,6 +775,7 @@ const utmCampaign = urlParams.get('utm_campaign');
         utm_source: urlParams.get("utm_source"),
         utm_medium: urlParams.get("utm_medium"),
         utm_campaign: urlParams.get("utm_campaign"),
+        loc: locName,
         gad_source: urlParams.get("gad_source"),
         gclid: urlParams.get("gclid"),
         utm_term: urlParams.get("utm_term"),
@@ -780,10 +787,14 @@ const utmCampaign = urlParams.get('utm_campaign');
   
       console.log("Submitting Data:", dataToSend);
       // return;
+        let endPoint = 'alignerLandingNew';
+      if(tableName === "dynamic_campaign_table"){
+       endPoint = 'alignerLandingNewDynamic';
+      }
   
       // API Request
       try {
-        const response = await axios.post(`${process.env.REACT_APP_API_URL}alignerLandingNew`, dataToSend, {
+        const response = await axios.post(`${process.env.REACT_APP_API_URL}${endPoint}`, dataToSend, {
           headers: { "Content-Type": "application/json" },
         });
   
@@ -921,13 +932,14 @@ const slides = useMemo(() => {
   }, []);
 
   useEffect(() => {
-    const initializeData = async () => {
-      setLoading(true);
-      await Promise.all([isCampaignExist(), fetchData(), getAllState()]); 
-      generateFormId();
-    };
-    initializeData();
-  }, []);
+  const initializeData = async () => {
+    setLoading(true);
+     const tbl = await isCampaignExist();
+    await Promise.all([fetchData(tbl), getAllState(tbl)]);
+    generateFormId();
+  };
+  initializeData();
+}, []);
   return (
     <>
       <HeaderLanding />

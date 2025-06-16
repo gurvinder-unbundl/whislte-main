@@ -51,6 +51,7 @@ const LandingPagenew = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [productCategoryData, setProductCategoryData] = useState([]);
   const [isExist , setIsExist] = useState(false);
+  const [tableName , setTableName] = useState(null);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -195,6 +196,8 @@ const LandingPagenew = () => {
         }
       );
       setIsExist(response.data?.data);
+      setTableName(response.data?.table_name);
+      console.log("This is the response of the campaign exist :",response);
     } catch (error) {
       console.error("Error fetching cities:", error);
     }
@@ -455,14 +458,23 @@ const LandingPagenew = () => {
       const utmSource = urlParams.get("utm_source");
       const utmMedium = urlParams.get("utm_medium");
       const utmCampaign = urlParams.get("utm_campaign");
+      const locName = urlParams.get("loc");
       const gadSource = urlParams.get("gad_source");
       const gclid = urlParams.get("gclid");
       const utmTerm = urlParams.get("utm_term");
+      let endPoint = 'alignerLandingNew';
+      if(tableName === "dynamic_campaign_table"){
+       endPoint = 'alignerLandingNewDynamic';
+      }
+      console.log(endPoint);
+      console.log("API URL:", `${process.env.REACT_APP_API_URL}${endPoint}`);
+
+      // return;
       if (Object.keys(newErrors).length === 0) {
 
       const bookingResult = await axios({
         method: "post",
-        url: `${process.env.REACT_APP_API_URL}alignerLandingNew`,
+        url: `${process.env.REACT_APP_API_URL}${endPoint}`,
         headers: {
           "Content-Type": "application/json",
         },
@@ -472,6 +484,7 @@ const LandingPagenew = () => {
           utm_source: utmSource,
           utm_medium: utmMedium,
           utm_campaign: utmCampaign,
+          loc: locName,
           gad_source: gadSource,
           gclid: gclid,
           utm_term: utmTerm,
@@ -611,12 +624,13 @@ const LandingPagenew = () => {
       </SwiperSlide>
     ));
   }, [firstGallery]);
+  console.log("This is the value of :",isExist);
   return (
     <>
       <HeaderLanding />
       {loading ? (
         <Loading />
-      ) : isExist === false && loading === false? (<PageNotFound />): (
+      ) : isExist === false && loading === false? (<HeaderLanding />): (
         <>
           {popupVisible && (
             <div className="popup_video">

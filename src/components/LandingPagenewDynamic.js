@@ -56,6 +56,8 @@ const LandingPagenew = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [productCategoryData, setProductCategoryData] = useState([]);
   const [isExist , setIsExist] = useState(null);
+  const [tableName , setTableName] = useState(null);
+  
 
   const [formData, setFormData] = useState({
     name: '',
@@ -200,6 +202,7 @@ const LandingPagenew = () => {
           {
             params: {
               landing_campaign: utmCampaign,
+              table_name: tableName
             },
           }
         );
@@ -256,6 +259,7 @@ const LandingPagenew = () => {
         }
       );
       setIsExist(response.data?.data);
+      setTableName(response.data?.table_name);
     } catch (error) {
       console.error("Error fetching cities:", error);
       setIsExist(false);
@@ -434,7 +438,8 @@ const LandingPagenew = () => {
       // );
       const topData = await axios.get(`${process.env.REACT_APP_API_URL}landing-cost-sections`, {
         params: {
-          utm_campaign: landing_campaign
+          utm_campaign: landing_campaign,
+          table_name:  tableName
         }
       });
 
@@ -455,24 +460,24 @@ const LandingPagenew = () => {
         const imgs = [];
         if (topData.data.data[0]?.banner1) {
           imgs.push({
-            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner1,
-            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob1,
+            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner1,
+            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob1,
             img_title: "",
             img_alt_text: ""
           })
         }
         if (topData.data.data[0]?.banner2) {
           imgs.push({
-            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner2,
-            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob2,
+            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner2,
+            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob2,
             img_title: "",
             img_alt_text: ""
           })
         }
         if (topData.data.data[0]?.banner3) {
           imgs.push({
-            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner3,
-            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob3,
+            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner3,
+            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob3,
             img_title: "",
             img_alt_text: ""
           })
@@ -653,115 +658,138 @@ const LandingPagenew = () => {
     setPopupVisible(false);
   };
 
-  const handleFormSubmit = async (e) => {
-    try {
+   const handleFormSubmit = async (e) => {
       e.preventDefault();
       setIsSubmitting(true);
-      //const newErrors = {};
-      const formId = e.target.id;
-
-      const newErrors = errors[formId] || {};
-      // const formErrors = errors[formId] || {};
-
-
-      const data = new FormData(e.target);
-      // console.log("FormData entries:", Array.from(data.entries()));
-
-      const formData = Object.fromEntries(data.entries());
-      // console.log(formData);
-      if (formData.name.trim() === "") {
-        newErrors.name = "Name is required";
-      }
-      if (formData.phoneNumber.trim() === "") {
-        newErrors.phoneNumber = "Phone number is required";
-      } else if (!/^\d{10}$/.test(formData.phoneNumber)) {
-        newErrors.phoneNumber = "Phone number must be 10 digits";
-      } else if (!/^[6-9][0-9]{9}$/.test(formData.phoneNumber)) {
-        newErrors.phoneNumber = "Invalid phone number";
-      }
-
-
-
-      // Validate Checkbox 1
-      if (!formData.isConsent1) {
-        newErrors.isConsent1 = "Please confirm that you are not a robot";
-      }
-
-      // Set form-specific error messages
-      setErrors((prevErrors) => ({ ...prevErrors, [formId]: newErrors }));
-
-      const urlParams = new URLSearchParams(window.location.search);
-      const utmSource = urlParams.get("utm_source");
-      const utmMedium = urlParams.get("utm_medium");
-      const utmCampaign = urlParams.get("utm_campaign");
-      const gadSource = urlParams.get("gad_source");
-      const gclid = urlParams.get("gclid");
-      const utmTerm = urlParams.get("utm_term");
-      const data1 = {
-        name: formData.name,
-        mobile: formData.phoneNumber,
-        utm_source: utmSource,
-        utm_medium: utmMedium,
-        utm_campaign: utmCampaign,
-        gad_source: gadSource,
-        gclid: gclid,
-        utm_term: utmTerm,
-        verify_user: formData.captcha,
-        form_type: "landing_page",
-        corrpoate: null,
-        form_id: formId,
-      }
-
-      if (Object.keys(newErrors).length === 0) {
-
-        const bookingResult = await axios({
-          method: "post",
-          url: `${process.env.REACT_APP_API_URL}alignerLandingNew`,
-          headers: {
-            "Content-Type": "application/json",
-          },
-          data: {
-            name: formData.name,
-            mobile: formData.phoneNumber,
-            utm_source: utmSource,
-            utm_medium: utmMedium,
-            utm_campaign: utmCampaign,
-            gad_source: gadSource,
-            gclid: gclid,
-            utm_term: utmTerm,
-            verify_user: formData.captcha,
-            form_type: "landing_page",
-            corrpoate: null,
-            form_id: formId,
-          },
-        });
-        if (bookingResult.status === 201) {
-          setSucessMessage("Booking Data has been successfully added");
-          setTimeout(() => {
-            navigate("/thank-you");
-            setSucessMessage(null);
-          }, 1000);
-          // setLoadings(false);
-        } else {
-          console.error("Failed to submit form: ", bookingResult.status);
-          setSucessMessage("Booking Data has been successfully added");
-          setTimeout(() => {
-            navigate("/thank-you");
-            setSucessMessage(null);
-          }, 1000);
+    
+      try {
+        const formId = e.target.id;
+        
+        const newErrors = errors[formId] || {};
+        const data = new FormData(e.target);
+        const formData = Object.fromEntries(data.entries());
+    
+        console.log("Form Data Before Processing:", formData);
+    
+        // Validate name
+        if (!formData.name || formData.name.trim() === "") {
+          newErrors.name = "Name is required";
         }
+    
+        // Validate phone number
+        if (!formData.phoneNumber || formData.phoneNumber.trim() === "") {
+          newErrors.phoneNumber = "Phone number is required";
+        } else if (!/^\d{10}$/.test(formData.phoneNumber)) {
+          newErrors.phoneNumber = "Phone number must be 10 digits";
+        } else if (!/^[6-9][0-9]{9}$/.test(formData.phoneNumber)) {
+          newErrors.phoneNumber = "Invalid phone number";
+        }
+    
+    
+        setErrors((prevErrors) => ({
+          ...prevErrors,
+          [formId]: newErrors
+        }));
+        // Validate city & fetch state
+        if (!formData.city && formId=="form2") {
+          newErrors.city = "City is required";
+        } else {
+          const selectedState = stateList.find((item) => item.city == formData.state);
+          
+          if (!selectedState && formId=="form2") {
+            console.error("State not found for city:", formData.city);
+            newErrors.state = "Invalid city selection";
+          } else {
+            if(formId=="form2")
+            formData.state = selectedState.state;
+          }
+        }
+    
+        // Validate checkbox
+        if (!formData.isConsent1) {
+          newErrors.isConsent1 = "Please confirm that you are not a robot";
+        }
+    
+        // If there are validation errors, stop form submission
+        if (Object.keys(newErrors).length > 0) {
+          console.error("Validation Errors:", newErrors);
+          setErrors((prevErrors) => ({ ...prevErrors, [formId]: newErrors }));
+          setIsSubmitting(false);
+          return;
+        }
+    
+        // Capture UTM parameters
+        const urlParams = new URLSearchParams(window.location.search);
+         const locName = urlParams.get("loc");
+        const dataToSend = {
+          name: formData.name,
+          mobile: formData.phoneNumber,
+          city: formData.city || "",
+          state: formData.state || "",
+          utm_source: urlParams.get("utm_source"),
+          utm_medium: urlParams.get("utm_medium"),
+          utm_campaign: urlParams.get("utm_campaign"),
+          loc: locName,
+          gad_source: urlParams.get("gad_source"),
+          gclid: urlParams.get("gclid"),
+          utm_term: urlParams.get("utm_term"),
+          verify_user: formData.captcha || "",
+          form_type: "landing_page",
+          corporate: null,
+          form_id: formId,
+        };
+    
+        console.log("Submitting Data:", dataToSend);
+        // return;
+         let endPoint = 'alignerLandingNew';
+      if(tableName === "dynamic_campaign_table"){
+       endPoint = 'alignerLandingNewDynamic';
       }
-    } catch (error) {
-      setSucessMessage("Booking Data has been successfully added");
-      setTimeout(() => {
-        navigate("/thank-you");
-        setSucessMessage(null);
-      }, 1000);
-      console.error("Error submitting form: ", error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+    
+        // API Request
+        try {
+          const response = await axios.post(`${process.env.REACT_APP_API_URL}${endPoint}`, dataToSend, {
+            headers: { "Content-Type": "application/json" },
+          });
+    
+          console.log("API Response:", response);
+    
+          if (response.status === 201) {
+            setSucessMessage("Booking Data has been successfully added");
+            setTimeout(() => {
+              navigate("/thank-you");
+              setSucessMessage(null);
+            }, 1000);
+          } else {
+            console.error("Failed to submit form: ", response.status);
+            setSucessMessage("Booking Data has been successfully added");
+            setTimeout(() => {
+              navigate("/thank-you");
+              setSucessMessage(null);
+            }, 1000);
+          }
+        } catch (apiError) {
+          console.error("API Error:", apiError);
+          setSucessMessage("Booking Data has been successfully added");
+          setTimeout(() => {
+            navigate("/thank-you");
+            setSucessMessage(null);
+          }, 1000);
+         
+        }
+    
+      } catch (error) {
+        console.error("Unexpected Error:", error);
+        setSucessMessage("Booking Data has been successfully added");
+        setTimeout(() => {
+          navigate("/thank-you");
+          setSucessMessage(null);
+        }, 1000);
+        console.error("Error submitting form: ", error);
+      } finally {
+        setIsSubmitting(false);
+      }
+    };
 
 
   const handleInputChange = (event) => {
@@ -851,20 +879,16 @@ const LandingPagenew = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  
   useEffect(() => {
-    getAllState();
-    fetchData();
+  const initializeData = async () => {
+    setLoading(true);
+    await isCampaignExist(); 
+    await Promise.all([fetchData(), getAllState()]);
     generateFormId();
-    isCampaignExist();
-  }, []);
-  useEffect(() => {
-    const initializeData = async () => {
-      setLoading(true); // Ensure loading is true at the start
-      await Promise.all([isCampaignExist(), fetchData(), getAllState()]); // Run API calls in parallel
-      generateFormId();
-    };
-    initializeData();
-  }, []);
+  };
+  initializeData();
+}, []);
   const slides = useMemo(() => {
     return firstGallery.map((data, index) => (
       <SwiperSlide key={data.id}>

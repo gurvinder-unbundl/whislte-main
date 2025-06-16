@@ -57,6 +57,7 @@ const LandingPagenewOTP = () => {
   const [isMobile, setIsMobile] = useState(false);
   const [productCategoryData, setProductCategoryData] = useState([]);
   const [isExist , setIsExist] = useState(null);
+  const [tableName , setTableName] = useState(null);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -203,6 +204,7 @@ const utmCampaign = urlParams.get('utm_campaign');
         {
           params: {
             landing_campaign: utmCampaign,
+            table_name: tableName
           },
         }
       );
@@ -236,6 +238,7 @@ const utmCampaign = urlParams.get('utm_campaign');
 
     }
   };
+
   // const getAllState = async () => {
   //   try {
   //     if (utmCampaign) {
@@ -314,6 +317,7 @@ const utmCampaign = urlParams.get('utm_campaign');
         }
       );
       setIsExist(response.data?.data);
+      setTableName(response.data?.table_name);
     } catch (error) {
       console.error("Error fetching cities:", error);
       setIsExist(false);
@@ -538,7 +542,8 @@ const [form3State, setForm3State] = useState({
       // );
       const topData = await axios.get(`${process.env.REACT_APP_API_URL}landing-cost-sections`, {
         params: {
-          utm_campaign: landing_campaign
+          utm_campaign: landing_campaign,
+          table_name:  tableName
         }
       });
 
@@ -559,24 +564,24 @@ const [form3State, setForm3State] = useState({
         const imgs = [];
         if (topData.data.data[0]?.banner1) {
           imgs.push({
-            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner1,
-            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob1,
+            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner1,
+            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob1,
             img_title: "",
             img_alt_text: ""
           })
         }
         if (topData.data.data[0]?.banner2) {
           imgs.push({
-            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner2,
-            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob2,
+            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner2,
+            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob2,
             img_title: "",
             img_alt_text: ""
           })
         }
         if (topData.data.data[0]?.banner3) {
           imgs.push({
-            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner3,
-            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob3,
+            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner3,
+            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob3,
             img_title: "",
             img_alt_text: ""
           })
@@ -887,6 +892,7 @@ const formId = formElement ? formElement.id : null;
   
         // Prepare final data for submission using stored formData
         const urlParams = new URLSearchParams(window.location.search);
+         const locName = urlParams.get("loc");
         const dataToSend = {
           name: formData.name,
           mobile: formData.phoneNumber,
@@ -896,6 +902,7 @@ const formId = formElement ? formElement.id : null;
           utm_source: urlParams.get("utm_source"),
           utm_medium: urlParams.get("utm_medium"),
           utm_campaign: urlParams.get("utm_campaign"),
+          loc: locName,
           gad_source: urlParams.get("gad_source"),
           gclid: urlParams.get("gclid"),
           utm_term: urlParams.get("utm_term"),
@@ -906,10 +913,14 @@ const formId = formElement ? formElement.id : null;
         };
   
         console.log("Final submission data:", dataToSend);
+          let endPoint = 'alignerLandingNew';
+      if(tableName === "dynamic_campaign_table"){
+       endPoint = 'alignerLandingNewDynamic';
+      }
   
         // Final submission API call
         const finalResponse = await axios.post(
-          `${process.env.REACT_APP_API_URL}alignerLandingNew`,
+          `${process.env.REACT_APP_API_URL}${endPoint}`,
           dataToSend,
           { headers: { "Content-Type": "application/json" } }
         );
@@ -1403,10 +1414,11 @@ const formId = formElement ? formElement.id : null;
     generateFormId();
     isCampaignExist();
   }, []);
-  useEffect(() => {
+   useEffect(() => {
     const initializeData = async () => {
-      setLoading(true); // Ensure loading is true at the start
-      await Promise.all([isCampaignExist(), fetchData(), getAllState()]); // Run API calls in parallel
+      setLoading(true);
+      await isCampaignExist(); 
+      await Promise.all([fetchData(), getAllState()]);
       generateFormId();
     };
     initializeData();

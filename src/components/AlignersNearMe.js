@@ -113,7 +113,7 @@ const containerRefs = useRef({});
 
   let pid = 2;
 
-  let image_id = 247;
+  let image_id = 202;
    
    const getcityList = async () => {
     try {

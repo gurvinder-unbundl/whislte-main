@@ -65,7 +65,7 @@ const AlignersNearMe = () => {
   const getGalleryData = async () => {
     try {
       const galleryResponse = await axios.get(`${process.env.REACT_APP_API_URL}gallery`);
-      const thirdGallery = galleryResponse.data.data.filter((item) => item.id === 314);
+      const thirdGallery = galleryResponse.data.data.filter((item) => item.id === 204);
       let bannerGallery = [];
 
       if (city) {
@@ -74,7 +74,7 @@ const AlignersNearMe = () => {
       }
 
       if (!bannerGallery || bannerGallery.length === 0) {
-        bannerGallery = galleryResponse?.data?.data.filter((item) => item.id === 247);
+        bannerGallery = galleryResponse?.data?.data.filter((item) => item.id === 204);
       }
 
       setFirstGallery(bannerGallery[0]);
