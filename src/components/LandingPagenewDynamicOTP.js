@@ -190,54 +190,7 @@ const LandingPagenewOTP = () => {
   const urlParams = new URLSearchParams(window.location.search);
 const utmCampaign = urlParams.get('utm_campaign');
 
-  const getAllState = async () => {
-    try {
-       const result = await axios.get(
-        `${process.env.REACT_APP_API_URL}fetch-cities`
-      );
-      const citiesData = result.data.data; 
-
-
-      
-      const cityDataResponse = await axios.get(
-        `${process.env.REACT_APP_API_URL}smile-assessment-city`,
-        {
-          params: {
-            landing_campaign: utmCampaign,
-            table_name: tableName
-          },
-        }
-      );
-       if(cityDataResponse.data.data==null || cityDataResponse.data.data[0].length===0) {
-        setStateList(citiesData);
-       }
-       else{
-       
-        const cityData = cityDataResponse.data.data[0];
-        let parsedCityList;
-        if(cityDataResponse.data.data[0].city==="null"){
-          setStateList(citiesData);
-          
-        }else{
-          parsedCityList = JSON.parse(cityData.city); 
-
-        }
-      
-
-      const filteredCities = citiesData.filter((cityObj) =>
-        parsedCityList.includes(cityObj.state)
-      );
-
-      setStateList(filteredCities);
-       }
-      
-     
-    } catch (error) {
-      console.error("Error fetching Cities:", error);
-      
-
-    }
-  };
+ 
 
   // const getAllState = async () => {
   //   try {
@@ -318,6 +271,7 @@ const utmCampaign = urlParams.get('utm_campaign');
       );
       setIsExist(response.data?.data);
       setTableName(response.data?.table_name);
+      return response.data?.table_name;
     } catch (error) {
       console.error("Error fetching cities:", error);
       setIsExist(false);
@@ -326,7 +280,54 @@ const utmCampaign = urlParams.get('utm_campaign');
       setLoading(false);
     }
   };
+const getAllState = async (tableName) => {
+    try {
+       const result = await axios.get(
+        `${process.env.REACT_APP_API_URL}fetch-cities`
+      );
+      const citiesData = result.data.data; 
 
+
+      
+      const cityDataResponse = await axios.get(
+        `${process.env.REACT_APP_API_URL}smile-assessment-city`,
+        {
+          params: {
+            landing_campaign: utmCampaign,
+             table_name: tableName
+          },
+        }
+      );  
+       if(cityDataResponse.data.data==null || cityDataResponse.data.data[0].length===0) {
+        setStateList(citiesData);
+       }
+       else{
+       
+        const cityData = cityDataResponse.data.data[0];
+        let parsedCityList;
+        if(cityDataResponse.data.data[0].city==="null"){
+          setStateList(citiesData);
+          
+        }else{
+          parsedCityList = JSON.parse(cityData.city); 
+
+        }
+      
+
+      const filteredCities = citiesData.filter((cityObj) =>
+        parsedCityList.includes(cityObj.state)
+      );
+
+      setStateList(filteredCities);
+       }
+      
+     
+    } catch (error) {
+      console.error("Error fetching Cities:", error);
+      
+
+    }
+  };
 
   const cardData = [
     {
@@ -523,12 +524,12 @@ const [form3State, setForm3State] = useState({
 
 });
 
-  const fetchData = async () => {
+  const fetchData = async (tableName) => {
     try {
       setLoading(true);
       const galleryResponse = await axios.get(
         `${process.env.REACT_APP_API_URL}gallery`);
-      console.log(process.env.REACT_APP_API_URL, 'apiurl');
+      // console.log(process.env.REACT_APP_API_URL, 'apiurl');
 
 
       const productCategoryResponse = await axios.get(
@@ -547,7 +548,7 @@ const [form3State, setForm3State] = useState({
         }
       });
 
-      console.log ("This is the topData",topData);
+      // console.log ("This is the topData",topData);
       
 
       setGalleryData(galleryResponse.data.data);
@@ -557,7 +558,7 @@ const [form3State, setForm3State] = useState({
       if (landing_campaign && topData?.status == 200 && topData?.data?.status == "success" && Array.isArray(topData?.data?.data) &&
   topData.data.data.length > 0) {
 
-        console.log("topdata:", topData)
+        // console.log("topdata:", topData)
 
         // Add images
 
@@ -594,7 +595,7 @@ const [form3State, setForm3State] = useState({
           const fGallery = galleryResponse.data.data.filter(
             (item) => item.id === 187);
 
-          console.log(fGallery, 'default banner');
+          // console.log(fGallery, 'default banner');
           setFirstGallery(fGallery);
         }
 
@@ -676,7 +677,7 @@ const [form3State, setForm3State] = useState({
             ...formUpdates
           }));
         }
-        console.log("formUpdates: ", formUpdates);
+        // console.log("formUpdates: ", formUpdates);
 
         // why and what text
         let title1 = topData.data.data[0].section1_title || null;
@@ -714,7 +715,7 @@ const [form3State, setForm3State] = useState({
       }else {
         const fGallery = galleryResponse.data.data.filter((item) => item.id === 187);
 
-        console.log(fGallery, 'default banner1');
+        // console.log(fGallery, 'default banner1');
         setFirstGallery(fGallery);
 
       }
@@ -815,7 +816,7 @@ const [form3State, setForm3State] = useState({
         videoRef.current
           .play()
           .then(() => {
-            console.log("Video started playing");
+            // console.log("Video started playing");
           })
           .catch((error) => {
             console.error("Video playback failed: ", error.message);
@@ -912,7 +913,7 @@ const formId = formElement ? formElement.id : null;
           form_id: event.target.id, // or use the previously stored formId
         };
   
-        console.log("Final submission data:", dataToSend);
+        // console.log("Final submission data:", dataToSend);
           let endPoint = 'alignerLandingNew';
       if(tableName === "dynamic_campaign_table"){
        endPoint = 'alignerLandingNewDynamic';
@@ -1006,7 +1007,7 @@ const formId = formElement ? formElement.id : null;
       setShowOtpVerifiedLoader(false);
     }
   };
-   console.log("otp message",otpMessage);
+  //  console.log("otp message",otpMessage);
 
   const handleResendClick = async (event) => {
     event.preventDefault();
@@ -1408,21 +1409,17 @@ const formId = formElement ? formElement.id : null;
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  useEffect(() => {
-    getAllState();
-    fetchData();
-    generateFormId();
-    isCampaignExist();
-  }, []);
+ 
    useEffect(() => {
-    const initializeData = async () => {
-      setLoading(true);
-      await isCampaignExist(); 
-      await Promise.all([fetchData(), getAllState()]);
-      generateFormId();
-    };
-    initializeData();
-  }, []);
+     const initializeData = async () => {
+       setLoading(true);
+        const tbl = await isCampaignExist();
+       await Promise.all([fetchData(tbl), getAllState(tbl)]);
+       generateFormId();
+     };
+     initializeData();
+   }, []);
+   
   return (
     <>
       <HeaderLanding />

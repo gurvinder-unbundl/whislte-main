@@ -42,6 +42,8 @@ const SmileTest = () => {
   const [completionPercentage, setCompletionPercentage] = useState(0);
   const [verificationResult, setVerificationResult] = useState("");
   const [currentStep, setCurrentStep] = useState(1); // Start with step 1
+  const [isExist , setIsExist] = useState(null);
+  const [tableName , setTableName] = useState(null);
 
   // useEffect(() => {
   //   const button = document.querySelector(".shake-button");
@@ -77,9 +79,7 @@ const SmileTest = () => {
 
   const minutes = Math.floor(timer / 60);
   const seconds = timer % 60;
-  useEffect(() => {
-    getcityList();
-  }, []);
+  
 
 //   const getcityList = async () => {
 //     try {
@@ -114,8 +114,30 @@ const SmileTest = () => {
 //       console.error("Error occured while fetching cities", error);
 //     }
 //   };
+const isCampaignExist = async () => {
+    try {
+      setLoading(true);
+      const response = await axios.get(
+        `${process.env.REACT_APP_API_URL}CampaignPageExist`, 
+        {
+          params: {
+            utm_campaign: utmCampaign,
+          },
+        }
+      );
+      setIsExist(response.data?.data);
+      setTableName(response.data?.table_name);
+       return response.data?.table_name;
+    } catch (error) {
+      console.error("Error fetching cities:", error);
+      setIsExist(false);
+    }
+    finally {
+      setLoading(false); // Reset loading in finally block
+    }
+  };
 
-const getcityList = async () => {
+const getcityList = async (tableName) => {
   try {
     if (utmCampaign) {
       const cityData = await axios.get(
@@ -123,6 +145,7 @@ const getcityList = async () => {
         {
           params: {
             landing_campaign: utmCampaign,
+            table_name: tableName
           },
         }
       );
@@ -589,9 +612,13 @@ const handleResendClick = async (event) => {
       for (let [key, value] of formData.entries()) {
         console.log(`${key}:`, value);
       }
+       let endPoint = 'addCampaignBooking';
+      if(tableName === "dynamic_campaign_table"){
+       endPoint = 'addCampaignBookingDynamic';
+      }
   
       const surveyReport = await axios.post(
-        `${process.env.REACT_APP_API_URL}addCampaignBooking`,
+        `${process.env.REACT_APP_API_URL}${endPoint}`,
         formData,
         {
           headers: {
@@ -617,7 +644,15 @@ const handleResendClick = async (event) => {
     }
   };
   
-
+ useEffect(() => {
+    const initializeData = async () => {
+      setLoading(true);
+      const tbl = await isCampaignExist();
+      await Promise.all([ getcityList(tbl)]);
+      
+    };
+    initializeData();
+  }, []);
   return (
     <>
       <HeaderLanding />
