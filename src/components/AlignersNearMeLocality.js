@@ -11,6 +11,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import StarRatings from "react-star-ratings";
 import MetaTags from "./MetaTags.js";
 import DynamicWebPageSchema from "./Schema/DynamicWebpageSchema.js";
+import ProductsDetailsTable from "./ProductsDetailsTable.js";
 import Faq from "./Faq.js";
 
 // Import Swiper styles
@@ -65,7 +66,7 @@ const AlignersNearMe = () => {
   const getGalleryData = async () => {
     try {
       const galleryResponse = await axios.get(`${process.env.REACT_APP_API_URL}gallery`);
-      const thirdGallery = galleryResponse.data.data.filter((item) => item.id === 204);
+      const thirdGallery = galleryResponse.data.data.filter((item) => item.id === 314);
       let bannerGallery = [];
 
       if (city) {
@@ -74,7 +75,7 @@ const AlignersNearMe = () => {
       }
 
       if (!bannerGallery || bannerGallery.length === 0) {
-        bannerGallery = galleryResponse?.data?.data.filter((item) => item.id === 204);
+        bannerGallery = galleryResponse?.data?.data.filter((item) => item.id === 314);
       }
 
       setFirstGallery(bannerGallery[0]);
@@ -227,6 +228,10 @@ const AlignersNearMe = () => {
 
   return (
     <>
+     <style>
+      {`table{width:100%;border-collapse:collapse;margin:20px 0;font-size:18px;text-align:left}th,td{border:1px solid #ddd;padding:10px}th{background-color:#f4f4f4;font-weight:bold}tbody tr:first-child td{font-weight:bold}tr:nth-child(even){background-color:#f9f9f9}tr:hover{background-color:#f1f1f1;transition:background-color .3s ease-in-out}@media (max-width:768px){div[id^="content"]{overflow-x:auto;display:block}div[id^="content"] table{width:100%;max-width:600px;border-collapse:collapse}td{font-size:14px}}
+`}
+    </style>
       <Header />
       <DynamicWebPageSchema pageType="aligners-near-me" data={{city,sublocation}} />
       <MetaTags
@@ -302,81 +307,166 @@ const AlignersNearMe = () => {
           </div>
         </section>
 
-        {/* CMS Content Sections */}
-        <section className="section sec1 hp_sec3" id="sec2">
-          <div className="container" dangerouslySetInnerHTML={{ __html: alignersNearMeCms?.subhedding1 }} />
-        </section>
-
-        <section id="sec9" className="section sec8">
-          <div className="container">
-            <div dangerouslySetInnerHTML={{ __html: productCategoryData?.sec9_comparison_table }} />
-            <p className="highlight-text" dangerouslySetInnerHTML={{ __html: productCategoryData?.sec9_comparison_footer }} />
-          </div>
-        </section>
-
-        <section id="sec4" className="section sec3">
-          <div className="container" dangerouslySetInnerHTML={{ __html: alignersNearMeCms?.subhedding2 }} />
-        </section>
+       
 
         {/* Review Swiper */}
-{productReviewData && productReviewData.length > 0 ? (
-  <div className="container sec6">
-    <Swiper
-      pagination={{ clickable: true }}
-      loop={false}
-      breakpoints={{
-        0: { slidesPerView: 1.2, spaceBetween: 16 },
-        767: { slidesPerView: 2.5, spaceBetween: 20 },
-        980: { slidesPerView: 3, spaceBetween: 30 },
-      }}
-      className="mySwiper"
-    >
-      {productReviewData.map((review, index) => (
-        <SwiperSlide key={index}>
-          <div className="item">
-            <div className="nm_ct">
-              <div className="pc">
-                <img
-                  src={review?.user_image || "/path/to/fallback-image.jpg"}
-                  alt={review?.user_name || "Anonymous"}
-                  title={review?.user_name || "Anonymous"}
+
+
+            <section className="section sec1 hp_sec3" id="sec2">
+              <div className="container" dangerouslySetInnerHTML={{
+                      __html: alignersNearMeCms?.subhedding1,
+                    }}/>
+                
+              
+            </section>
+
+            {/* <div id="ALIGN">
+              <div
+                dangerouslySetInnerHTML={{
+                  __html: productCategoryData?.sec1_what_head,
+                }}
+              />
+              <div
+                dangerouslySetInnerHTML={{
+                  __html: productCategoryData?.sec2_intro_head,
+                }}
+              />
+            </div> */}
+
+            {/* <section id="sec3" className="section sec2">
+              <div className="container">
+              <ProductsDetailsTable productsData={productsData} />
+              </div>
+            </section> */}
+            <div className="container">
+              <ProductsDetailsTable productsData={productsData} />
+              </div>
+            <section id="sec4" className="section sec3">
+              <div className="container" dangerouslySetInnerHTML={{
+                __html: alignersNearMeCms?.subhedding2,
+              }}>
+               
+              </div>
+            </section>
+               <section id="sec9" className="section sec8">
+              <div className="container">
+                {/* <div className="title">
+                  <h2
+                    dangerouslySetInnerHTML={{
+                      __html: productCategoryData?.sec9_comparison_head,
+                    }}
+                  />
+                  <h3
+                    dangerouslySetInnerHTML={{
+                      __html: productCategoryData?.sec9_comparison_subhead,
+                    }}
+                  />
+                </div> */}
+
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: productCategoryData?.sec9_comparison_table,
+                  }}
+                />
+                <p
+                  class="highlight-text"
+                  dangerouslySetInnerHTML={{
+                    __html: productCategoryData?.sec9_comparison_footer,
+                  }}
                 />
               </div>
-              <div className="nm">{review?.user_name || "Anonymous"}</div>
-            </div>
-            <div className="star-rating">
-              <StarRatings
-                rating={parseFloat(review?.rating) || 0}
-                starRatedColor="#ffcc35"
-                numberOfStars={5}
-                starDimension="22px"
-                starSpacing="3px"
-                name={`rating-${index}`}
-              />
-            </div>
-            <div className="tx">{review?.review || "No review available"}</div>
-          </div>
-        </SwiperSlide>
-      ))}
-    </Swiper>
-  </div>
-) : (
-  <div className="container sec6">
-    <p>No reviews available</p>
-  </div>
-)}
+            </section>
+            <section id="sec5" className="section sec4">
+              <div className="container clearfix" dangerouslySetInnerHTML={{
+                __html: alignersNearMeCms?.subhedding3,
+              }}>
+               
+              </div>
+                
+            </section>
 
-          <section id="sec5" className="section sec4">
-            <div className="container clearfix" dangerouslySetInnerHTML={{ __html: alignersNearMeCms?.subhedding3 }} />
-          </section>
+           <div className="container sec6">
+                <Swiper
+                  pagination={{
+                    clickable: true,
+                  }}
+                  loop={false}
+                  breakpoints={{
+                    0: {
+                      slidesPerView: 1.2,
+                      spaceBetween: 16,
+                    },
+                    767: {
+                      slidesPerView: 2.5,
+                      spaceBetween: 20,
+                    },
+                    980: {
+                      slidesPerView: 3,
+                      spaceBetween: 30,
+                    },
+                  }}
+                  className="mySwiper"
+                >
+                  {productReviewData.map((review, index) => {
+                    return (
+                      <SwiperSlide key={index}>
+                        <div className="item">
+                          <div className="nm_ct">
+                            <div className="pc">
+                              <img
+                                src={review?.user_image}
+                                alt={review?.user_name}
+                                title={review?.user_name}
+                              />
+                            </div>
+                            <div className="nm">{review.user_name}</div>
+                          </div>
+                          {/* <div className="st"> */}
+                          {/* <div className="bg"></div> */}
+                          {/* <div className="pc"><img src="/images/stars.png" /></div> */}
+                          <div className="star-rating">
+                            <StarRatings
+                              rating={parseFloat(review.rating)}
+                              starRatedColor="#ffcc35"
+                              // changeRating={changeRating}
+                              numberOfStars={5}
+                              starDimension="22px"
+                              starSpacing="3px"
+                              name="rating"
+                            />
+                          </div>
 
-          <section id="sec7" className="section sec6">
-            <div className="container" dangerouslySetInnerHTML={{ __html: alignersNearMeCms?.subhedding4 }} />
-          </section>
+                          {/* </div> */}
+                          <div className="clear"></div>
+                          <div className="tx">{review.review}</div>
+                        </div>
+                      </SwiperSlide>
+                    );
+                  })}
+                </Swiper>
+                {/* <Link className="btn_1">View All</Link> */}
+              </div>
 
-          <section id="sec8" className="section sec6">
-            <div className="container" dangerouslySetInnerHTML={{ __html: alignersNearMeCms?.content }} />
-          </section>
+            <section id="sec7" className="section sec6">
+              <div className="container" dangerouslySetInnerHTML={{
+                __html: alignersNearMeCms?.subhedding4,
+              }}>
+               
+              </div>
+            </section>
+            
+            <section id="sec8" className="section sec6">
+              <div className="container" dangerouslySetInnerHTML={{
+                __html: alignersNearMeCms?.content,
+              }}>
+               
+              </div>
+            
+            </section>
+            <section id="sec9" className="section sec6">
+              
+            </section>
+            
 
           <Faq faqCategoryId={2} sectionId="sec10" />
         </div>

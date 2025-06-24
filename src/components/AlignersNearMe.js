@@ -113,7 +113,7 @@ const containerRefs = useRef({});
 
   let pid = 2;
 
-  let image_id = 202;
+  let image_id = 247;
    
    const getcityList = async () => {
     try {
@@ -334,7 +334,10 @@ const containerRefs = useRef({});
 
   return (
     <>
-      
+       <style>
+      {`table{width:100%;border-collapse:collapse;margin:20px 0;font-size:18px;text-align:left}th,td{border:1px solid #ddd;padding:10px}th{background-color:#f4f4f4;font-weight:bold}tbody tr:first-child td{font-weight:bold}tr:nth-child(even){background-color:#f9f9f9}tr:hover{background-color:#f1f1f1;transition:background-color .3s ease-in-out}@media (max-width:768px){div[id^="content"]{overflow-x:auto;display:block}div[id^="content"] table{width:100%;max-width:600px;border-collapse:collapse}td{font-size:14px}}
+`}
+    </style>
       <Header />
       <DynamicWebPageSchema pageType="aligners-near-me" data={{city}} />
 

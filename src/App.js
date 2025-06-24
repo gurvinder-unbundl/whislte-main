@@ -73,6 +73,7 @@ const HomeAppointment = React.lazy(()=> import('./components/HomeAppointment.js'
 const HomeAppointmentV1 = React.lazy(()=> import('./components/HomeAppointmentV1.js'));
 const TeethBracesCost = React.lazy(() => import('./components/TeethBracesCost.js'));
 const AlignersNearMe = React.lazy(() => import('./components/AlignersNearMe.js'));
+const AlignersNearMeCity = React.lazy(() => import('./components/AlignersNearMeCity.js'));
 const AlignersNearMeLocality = React.lazy(() => import('./components/AlignersNearMeLocality.js'));
 const BookaScanPage = React.lazy(() => import('./components/BookaScanPage.js'));
 
@@ -172,7 +173,7 @@ function App() {
           <Route exact path="/teeth-braces-cost" element={<TeethBracesCost/>}></Route>
           <Route exact path="/teeth-braces-cost/:city" element={<TeethBracesCost />}></Route>
           <Route exact path="/aligners-near-me" element={<AlignersNearMe />}></Route>
-          <Route exact path="/aligners-near-me/:city" element={<AlignersNearMe />}></Route>
+          <Route exact path="/aligners-near-me/:city" element={<AlignersNearMeCity />}></Route>
           <Route exact path="/aligners-near-me/:city/:sublocation" element={<AlignersNearMeLocality />}></Route>
           <Route exact path="/book-scan" element={<BookaScanPage />}></Route>
 

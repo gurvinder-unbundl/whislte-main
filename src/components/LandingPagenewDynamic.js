@@ -188,7 +188,7 @@ const LandingPagenew = () => {
 
   const urlParams = new URLSearchParams(window.location.search);
   const utmCampaign = urlParams.get('utm_campaign');
-    const getAllState = async () => {
+    const getAllState = async (tableName) => {
       try {
          const result = await axios.get(
           `${process.env.REACT_APP_API_URL}fetch-cities`
@@ -260,6 +260,7 @@ const LandingPagenew = () => {
       );
       setIsExist(response.data?.data);
       setTableName(response.data?.table_name);
+      return response.data?.table_name;
     } catch (error) {
       console.error("Error fetching cities:", error);
       setIsExist(false);
@@ -419,7 +420,7 @@ const LandingPagenew = () => {
 
   const params = new URLSearchParams(window.location.search);
   const landing_campaign = params.get('utm_campaign')
-  const fetchData = async () => {
+  const fetchData = async (tableName) => {
     try {
       setLoading(true);
       const galleryResponse = await axios.get(
@@ -460,24 +461,24 @@ const LandingPagenew = () => {
         const imgs = [];
         if (topData.data.data[0]?.banner1) {
           imgs.push({
-            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner1,
-            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob1,
+            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner1,
+            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob1,
             img_title: "",
             img_alt_text: ""
           })
         }
         if (topData.data.data[0]?.banner2) {
           imgs.push({
-            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner2,
-            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob2,
+            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner2,
+            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob2,
             img_title: "",
             img_alt_text: ""
           })
         }
         if (topData.data.data[0]?.banner3) {
           imgs.push({
-            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner3,
-            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob3,
+            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner3,
+            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob3,
             img_title: "",
             img_alt_text: ""
           })
@@ -880,11 +881,11 @@ const LandingPagenew = () => {
   }, []);
 
   
-  useEffect(() => {
+    useEffect(() => {
   const initializeData = async () => {
     setLoading(true);
-    await isCampaignExist(); 
-    await Promise.all([fetchData(), getAllState()]);
+     const tbl = await isCampaignExist();
+    await Promise.all([fetchData(tbl), getAllState(tbl)]);
     generateFormId();
   };
   initializeData();

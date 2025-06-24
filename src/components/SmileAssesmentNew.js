@@ -41,6 +41,8 @@ const [otpMessage, setOtpMessage] = useState(null)
 const [firstGallery, setFirstGallery] = useState([]);
 const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 const [isExist , setIsExist] = useState(false);
+const [tableName , setTableName] = useState(null);
+
 
 
 useEffect(() => {
@@ -78,6 +80,8 @@ useEffect(() => {
           }
         );
         setIsExist(response.data?.data);
+        setTableName(response.data?.table_name);
+         return response.data?.table_name;
       } catch (error) {
         console.error("Error fetching cities:", error);
       }
@@ -87,7 +91,7 @@ useEffect(() => {
       generateFormId();
       isCampaignExist();
   }, []);
-
+   
 
 
   const handleInputChange = (event) => {
@@ -217,6 +221,8 @@ const utmCampaign = urlParams.get('utm_campaign');
 const gadSource = urlParams.get('gad_source');
 const gclid = urlParams.get('gclid');
 const utmTerm = urlParams.get('utm_term');
+
+
       
 const handleBookingForm = async (event) => {
   try {
@@ -362,6 +368,7 @@ const handleVerifyOtp = (event) => {
           formId,
           form_type: 'Campaign Assessment',
           corporate: null,
+          endpoint: tableName,
         },
       });
     }, 3000);

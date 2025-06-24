@@ -499,24 +499,24 @@ const utmCampaign = urlParams.get('utm_campaign');
         const imgs = [];
         if (topData.data.data[0].banner1) {
           imgs.push({
-            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner1,
-            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob1,
+            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner1,
+            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob1,
             img_title: "",
             img_alt_text: ""
           })
         }
         if (topData.data.data[0].banner2) {
           imgs.push({
-            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner2,
-            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob2,
+            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner2,
+            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob2,
             img_title: "",
             img_alt_text: ""
           })
         }
         if (topData.data.data[0].banner3) {
           imgs.push({
-            image_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].banner3,
-            mobile_img_url: 'https://backend.testblog.in/storage/app/' + topData.data.data[0].bannermob3,
+            image_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].banner3,
+            mobile_img_url: 'https://adm.whistle.in/storage/app/' + topData.data.data[0].bannermob3,
             img_title: "",
             img_alt_text: ""
           })

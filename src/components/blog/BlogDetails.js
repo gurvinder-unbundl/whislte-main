@@ -21,25 +21,22 @@ import {
 } from "react-share";
 import DynamicWebPageSchema from "../Schema/DynamicWebpageSchema.js";
 
-// import required modules
 const BlogListing = () => {
-  const { title } = useParams(); // Access the id parameter from the URL
+  const { title } = useParams();
 
   const [loading, setLoading] = useState(true);
   const [blogData, setBlogData] = useState(null);
   const [blogListData, setBlogListData] = useState(null);
+  const [error, setError] = useState(false); 
 
   const configData = useConfig();
 
   useEffect(() => {
-    // Scroll to the top of the page after a short delay
     const scrollToTop = () => {
       setTimeout(() => {
         window.scrollTo(0, 0);
       }, 100);
     };
-
-    // Call the scrollToTop function when the component mounts
     scrollToTop();
   }, []);
 
@@ -49,7 +46,6 @@ const BlogListing = () => {
     script.async = true;
 
     script.onload = () => {
-      // Add attributes to anchor tags after the script has loaded
       const addAttributesToAnchors = () => {
         const anchors = document.querySelectorAll(".a2a_kit");
         anchors.forEach((anchor) => {
@@ -69,7 +65,6 @@ const BlogListing = () => {
           anchor.setAttribute("rel", "nofollow noopener");
         });
       };
-      // Call the function to add attributes to anchors
       addAttributesToAnchors();
     };
 
@@ -86,21 +81,53 @@ const BlogListing = () => {
 
   const fetchData = async () => {
     try {
+     
       setLoading(true);
+      setError(false);
+      setBlogData(null);
+      setBlogListData(null);
+
       const response = await axios.get(
         `${process.env.REACT_APP_API_URL}BlogByTitle/${title}`
       );
-      const blogListResponse = await axios.get(
-        `${process.env.REACT_APP_API_URL}BlogByCategory/${response.data.data.type_name}`
-      );
-      const blogListData = blogListResponse?.data?.data?.filter(
-        (data) => data.id !== response?.data?.data?.id
-      );
-      setBlogData(response?.data?.data);
+      
+       
+      if (!response.data || !response.data.data) {
+        setError(true);
+        return;
+      }
 
-      setBlogListData(blogListData);
+      const blogData = response.data.data;
+      setBlogData(blogData);
+
+      
+      try {
+        const blogListResponse = await axios.get(
+          `${process.env.REACT_APP_API_URL}BlogByCategory/${blogData.type_name}`
+        );
+        
+        if (blogListResponse.data && blogListResponse.data.data) {
+          const blogListData = blogListResponse.data.data.filter(
+            (data) => data.id !== blogData.id
+          );
+          setBlogListData(blogListData);
+        }
+      } catch (listError) {
+        console.error("Error fetching related blogs:", listError);
+       
+        setBlogListData([]);
+      }
+
     } catch (error) {
-      console.error("Error fetching data:", error);
+      console.error("Error fetching blog data:", error);
+      
+     
+      if (error.response && error.response.status === 404) {
+        setError(true);
+      } else {
+        
+        setError(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -116,12 +143,32 @@ const BlogListing = () => {
     }
   };
 
+ 
+  if (loading) {
+    return (
+      <>
+        <Header />
+        <Loading />
+        <Footer />
+      </>
+    );
+  }
+
+  if (error || !blogData) {
+    return (
+      <>
+        <Header />
+        <PageNotFound />
+        <Footer />
+      </>
+    );
+  }
+
   return (
     <>
-    <style>
-      {`table{width:100%;border-collapse:collapse;margin:20px 0;font-size:18px;text-align:left}th,td{border:1px solid #ddd;padding:10px}th{background-color:#f4f4f4;font-weight:bold}tbody tr:first-child td{font-weight:bold}tr:nth-child(even){background-color:#f9f9f9}tr:hover{background-color:#f1f1f1;transition:background-color .3s ease-in-out}@media (max-width:768px){div[id^="content"]{overflow-x:auto;display:block}div[id^="content"] table{width:100%;max-width:600px;border-collapse:collapse}td{font-size:14px}}
-`}
-    </style>
+      <style>
+        {`table{width:100%;border-collapse:collapse;margin:20px 0;font-size:18px;text-align:left}th,td{border:1px solid #ddd;padding:10px}th{background-color:#f4f4f4;font-weight:bold}tbody tr:first-child td{font-weight:bold}tr:nth-child(even){background-color:#f9f9f9}tr:hover{background-color:#f1f1f1;transition:background-color .3s ease-in-out}@media (max-width:768px){div[id^="content"]{overflow-x:auto;display:block}div[id^="content"] table{width:100%;max-width:600px;border-collapse:collapse}td{font-size:14px}}`}
+      </style>
       <MetaTags
         title={blogData?.meta_tag_title}
         description={blogData?.meta_tag_description}
@@ -129,107 +176,100 @@ const BlogListing = () => {
       />
       <Header />
       <DynamicWebPageSchema pageType="blog-content" data={blogData} />
-      {loading ? (
-        <Loading />
-      ) : blogData === null ? (
-        <PageNotFound />
-      ) : (
-        <>
-          <div className="pgBlog pgDetail">
-            <section className="breadcrumbs" id="sec1">
-              <div className="container clearfix">
-                <div className="dv">
-                  <Link to="/">Home</Link>
-                </div>
-                <div className="dv">
-                  <Link to="/blog">Blog</Link>
-                </div>
-                <div className="dv">
-                  <Link to={`/blog/${blogData?.type_name.toLowerCase()}`}>
-                    {blogData?.type_name}
-                  </Link>
-                </div>
-                <div className="dv">{blogData.blog_title}</div>
-              </div>
-            </section>
+      
+      <div className="pgBlog pgDetail">
+        <section className="breadcrumbs" id="sec1">
+          <div className="container clearfix">
+            <div className="dv">
+              <Link to="/">Home</Link>
+            </div>
+            <div className="dv">
+              <Link to="/blog">Blog</Link>
+            </div>
+            <div className="dv">
+              <Link to={`/blog/${blogData?.type_name.toLowerCase()}`}>
+                {blogData?.type_name}
+              </Link>
+            </div>
+            <div className="dv">{blogData.blog_title}</div>
+          </div>
+        </section>
 
-            <section className="sec0">
-              <div className="container clearfix">
-                <div className="lft">
-                  <div className="btext">
-                    <div className="pc">
-                      <img
-                        src={blogData?.big_image}
-                        alt={blogData?.image_alt_text}
-                        title={blogData?.meta_tag_title}
-                      />
+        <section className="sec0">
+          <div className="container clearfix">
+            <div className="lft">
+              <div className="btext">
+                <div className="pc">
+                  <img
+                    src={blogData?.big_image}
+                    alt={blogData?.image_alt_text}
+                    title={blogData?.meta_tag_title}
+                  />
+                </div>
+                <div className="tg">{blogData.type_name}</div>
+                <div className="clear"></div>
+                <h1>{blogData.blog_title}</h1>
+                <div className="tp_ct">
+                  <div className="l">
+                    <img
+                      className="author-img"
+                      src={blogData?.author_image}
+                      alt={blogData?.author_name}
+                      title={blogData?.author_name}
+                    />
+                    {configData?.configData?.blog_text}
+                    <br />
+                    Written by{" "}
+                    <Link
+                      to={`/doctor-profile/${blogData?.author_name_slug}`}
+                    >
+                      {blogData.author_name}
+                    </Link>
+                  </div>
+
+                  {blogData.updated_at !== null ? (
+                    <div className="r">
+                      {moment(blogData.updated_at).format("MMM DD, YYYY")} ·{" "}
+                      {blogData.read_time} min read
                     </div>
-                    <div className="tg">{blogData.type_name}</div>
-                    <div className="clear"></div>
-                    <h1>{blogData.blog_title}</h1>
-                    <div className="tp_ct">
-                      <div className="l">
-                        <img
-                          className="author-img"
-                          src={blogData?.author_image}
-                          alt={blogData?.author_name}
-                          title={blogData?.author_name}
-                        />
-                        {configData?.configData?.blog_text}
-                        <br />
-                        Written by{" "}
-                        <Link
-                          to={`/doctor-profile/${blogData?.author_name_slug}`}
-                        >
-                          {blogData.author_name}
-                        </Link>
+                  ) : (
+                    blogData.published_date !== null && (
+                      <div className="r">
+                        {moment(blogData.published_date).format("MMM DD, YYYY")} ·{" "}
+                        {blogData.read_time} min read
                       </div>
+                    )
+                  )}
+                </div>
 
-                      {blogData.updated_at !== null ? (
-                        <div className="r">
-                          {moment(blogData.updated_at).format("MMM DD, YYYY")} ·{" "}
-                          {blogData.read_time} min read
-                        </div>
-                      ) : (
-                        blogData.published_date !== null && (
-                          <div className="r">
-                            {moment(blogData.published_date).format("YYYY-MM-DD HH:mm:ss")} · {blogData.read_time} min read
-                          </div>
+                <div className="smo">
+                  <FacebookShareButton
+                    className="smo-share-btn"
+                    url={window.location.href}
+                  >
+                    <img src="/images/ic_wh_fb.svg" alt="fb-img" />
+                  </FacebookShareButton>
+                  <WhatsappShareButton
+                    className="smo-share-btn"
+                    url={window.location.href}
+                  >
+                    <img src="/images/ic_wh_wp.svg" alt="wh-img" />
+                  </WhatsappShareButton>
+                  <TwitterShareButton
+                    className="smo-share-btn"
+                    url={window.location.href}
+                  >
+                    <img src="/images/ic_wh_twitter.svg" alt="tw-img" />
+                  </TwitterShareButton>
+                </div>
 
-                        
-                        )
-                       
-                      )}
-                    </div>
-                    {console.log(moment(blogData.published_date).format("YYYY-MM-DD HH:mm:ss"))}
-                    {/* <div className="a2a_kit"> */}
-                    <div className="smo">
-                      <FacebookShareButton
-                        className="smo-share-btn"
-                        url={window.location.href}
-                      >
-                        <img src="/images/ic_wh_fb.svg" alt="fb-img" />
-                      </FacebookShareButton>
-                      <WhatsappShareButton
-                        className="smo-share-btn"
-                        url={window.location.href}
-                      >
-                        <img src="/images/ic_wh_wp.svg" alt="wh-img" />
-                      </WhatsappShareButton>
-                      <TwitterShareButton
-                        className="smo-share-btn"
-                        url={window.location.href}
-                      >
-                        <img src="/images/ic_wh_twitter.svg" alt="tw-img" />
-                      </TwitterShareButton>
-                    </div>
-                    {/* </div> */}
+                <div
+                  className="blog-text"
+                  dangerouslySetInnerHTML={{ __html: blogData.content }}
+                ></div>
 
-                    <div
-                      className="blog-text"
-                      dangerouslySetInnerHTML={{ __html: blogData.content }}
-                    ></div>
-
+                {blogData.blog_details_content && blogData.blog_details_content.length > 0 && (
+                  <>
                     <div className="ct clearfix clear">
                       <div className="tx">Contents</div>
                       {blogData.blog_details_content.map((content, index) => {
@@ -254,119 +294,124 @@ const BlogListing = () => {
                         ></div>
                       </div>
                     ))}
+                  </>
+                )}
 
+                {blogData.tags && (
+                  <>
                     <div className="h1">
                       Tag <span>Cloud</span>
                     </div>
-                    {blogData?.tags?.split(",").map((tag, index) => {
+                    {blogData.tags.split(",").map((tag, index) => {
                       return (
                         <Link className="tg" key={index}>
-                          {tag}
+                          {tag.trim()}
                         </Link>
                       );
                     })}
+                  </>
+                )}
 
-                    <div className="clear"></div>
-                  </div>
-                  <PostComment blog_id={blogData.id} />
-                  <div className="section sec1">
-                    {blogListData.length > 0 && (
-                      <>
-                        <div className="title">
-                          <h2>
-                            You May <span>Also Like</span>
-                          </h2>
-                        </div>
-                        <div className="grd">
-                          {blogListData.map((blog, index) => {
-                            return (
-                              <div className="item" key={index}>
-                                <div className="dv">
-                                  <div className="pc">
-                                    <a
-                                      href={`/blog/${blog?.type_name.toLowerCase()}/${
-                                        blog?.slug
-                                      }`}
-                                    >
-                                      <img
-                                        src={blog?.image}
-                                        alt={blog?.image_alt_text}
-                                        title={blog?.meta_tag_title}
-                                      />
-                                    </a>
-                                  </div>
-                                </div>
-                                <div className="tg">{blogData.type_name}</div>
-                                <div className="clear"></div>
-                                <div className="tx">
-                                  <a
-                                    style={{ color: "#000000" }}
-                                    href={`/blog/${blog?.type_name.toLowerCase()}/${
-                                      blog?.slug
-                                    }`}
-                                  >
-                                    {blog.blog_title}
-                                  </a>
-                                </div>
-                                <div className="tx2">
-                                  <img
-                                    src={blog?.author_image}
-                                    alt={blog?.author_name}
-                                    title={blog?.author_name}
-                                  />
-                                  {configData?.configData?.blog_text}
-                                  <br />
-                                  Written by{" "}
-                                  <Link
-                                    to={`/doctor-profile/${blog?.author_name_slug}`}
-                                  >
-                                    {blog.author_name}
-                                  </Link>
-                                </div>
-
-                                {blog.updated_at !== null ? (
-                                  <div className="tx3">
-                                    {moment(blog.updated_at).format(
-                                      "MMM DD, YYYY"
-                                    )}{" "}
-                                    · {blog.read_time} min read
-                                  </div>
-                                ) : (
-                                  blog.published_date !== null && (
-                                    <div className="tx3">
-                                      {moment(blog.published_date).format(
-                                        "MMM DD, YYYY"
-                                      )}{" "}
-                                      · {blog.read_time} min read
-                                    </div>
-                                  )
-                                )}
-                                <Link
-                                  className="lk"
-                                  to={`/blog/${blog?.type_name.toLowerCase()}/${
+                <div className="clear"></div>
+              </div>
+              <PostComment blog_id={blogData.id} />
+              <div className="section sec1">
+                {blogListData && blogListData.length > 0 && (
+                  <>
+                    <div className="title">
+                      <h2>
+                        You May <span>Also Like</span>
+                      </h2>
+                    </div>
+                    <div className="grd">
+                      {blogListData.map((blog, index) => {
+                        return (
+                          <div className="item" key={index}>
+                            <div className="dv">
+                              <div className="pc">
+                                <a
+                                  href={`/blog/${blog?.type_name.toLowerCase()}/${
                                     blog?.slug
                                   }`}
                                 >
-                                  Read More
-                                </Link>
+                                  <img
+                                    src={blog?.image}
+                                    alt={blog?.image_alt_text}
+                                    title={blog?.meta_tag_title}
+                                  />
+                                </a>
                               </div>
-                            );
-                          })}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <div className="rgt">
-                  <Booking />
-                </div>
+                            </div>
+                            <div className="tg">{blog.type_name}</div>
+                            <div className="clear"></div>
+                            <div className="tx">
+                              <a
+                                style={{ color: "#000000" }}
+                                href={`/blog/${blog?.type_name.toLowerCase()}/${
+                                  blog?.slug
+                                }`}
+                              >
+                                {blog.blog_title}
+                              </a>
+                            </div>
+                            <div className="tx2">
+                              <img
+                                src={blog?.author_image}
+                                alt={blog?.author_name}
+                                title={blog?.author_name}
+                              />
+                              {configData?.configData?.blog_text}
+                              <br />
+                              Written by{" "}
+                              <Link
+                                to={`/doctor-profile/${blog?.author_name_slug}`}
+                              >
+                                {blog.author_name}
+                              </Link>
+                            </div>
+
+                            {blog.updated_at !== null ? (
+                              <div className="tx3">
+                                {moment(blog.updated_at).format(
+                                  "MMM DD, YYYY"
+                                )}{" "}
+                                · {blog.read_time} min read
+                              </div>
+                            ) : (
+                              blog.published_date !== null && (
+                                <div className="tx3">
+                                  {moment(blog.published_date).format(
+                                    "MMM DD, YYYY"
+                                  )}{" "}
+                                  · {blog.read_time} min read
+                                </div>
+                              )
+                            )}
+                            <Link
+                              className="lk"
+                              to={`/blog/${blog?.type_name.toLowerCase()}/${
+                                blog?.slug
+                              }`}
+                            >
+                              Read More
+                            </Link>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
               </div>
-            </section>
+            </div>
+            <div className="rgt">
+              <Booking />
+            </div>
           </div>
-        </>
-      )}
+        </section>
+      </div>
       <Footer />
     </>
   );
 };
+
 export default BlogListing;

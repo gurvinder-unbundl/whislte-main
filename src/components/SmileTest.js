@@ -36,6 +36,7 @@ const SmileTest = () => {
     formId,
     form_type,
     corporate,
+    endpoint,
   } = location.state;
 
 useEffect(() => {
@@ -174,10 +175,14 @@ useEffect(() => {
       formData.append("form_type", form_type || "");
       formData.append("corrpoate", corporate || "");
       formData.append("form_id", formId || "");
+      let endPointValue = 'addCampaignBooking';
+      if(endpoint === "dynamic_campaign_table"){
+       endPointValue = 'addCampaignBookingDynamic';
+      }
     
       try {
         const surveyReport = await axios.post(
-          `${process.env.REACT_APP_API_URL}addCampaignBooking`,
+          `${process.env.REACT_APP_API_URL}${endPointValue}`,
           formData,
           {
             headers: {
