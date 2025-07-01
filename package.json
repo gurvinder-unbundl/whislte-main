@@ -53,7 +53,15 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "generate-sitemap": "node Sitemap.js",
-    "start:server": "babel-node server/server.js --ignore 'src/**/*.css'"
+    "start:server": "babel-node server/server.js --ignore 'src/**/*.css'",
+    "postbuild": "react-snap"
+  },
+  "reactSnap": {
+    "source": "build",
+    "puppeteerArgs": [
+      "--no-sandbox",
+      "--disable-setuid-sandbox"
+    ]
   },
   "eslintConfig": {
     "extends": [

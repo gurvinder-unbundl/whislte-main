@@ -6,11 +6,12 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import './Reset.css';
 import './Style.css';
 import './Custom.css';
-import "./Sitemap.css";
+// import "./Sitemap.css"; // Moved to SitemapPage.js
 import ScrollToTop from './components/ScrollToTop.js';
 import useDocumentTitle from './components/useDocumentTitle.js';
 import { useConfig } from './components/ConfigContext.js';
 import CanonicalTag from "./components/CanonicalTag.js";
+import LoadingSpinner from './components/LoadingSpinner.js'; // Import the spinner
 
 const Home = React.lazy(() => import('./components/Home.js'));
 const AboutUs = React.lazy(() => import('./components/AboutUs.js'));
@@ -102,7 +103,7 @@ function App() {
       <Router>
         <ScrollToTop />
         <CanonicalTag />
-        <Suspense fallback={<div></div>}>
+        <Suspense fallback={<LoadingSpinner />}>
         <Routes>
           <Route exact path="/" element={<Home />}></Route>
           <Route exact path="/about-us" element={<AboutUs />}></Route>

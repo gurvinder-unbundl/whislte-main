@@ -1,4 +1,5 @@
 const path = require('path');
+const nodeExternals = require('webpack-node-externals');
 
 module.exports = {
   entry: './server/server.js',
@@ -8,6 +9,7 @@ module.exports = {
     libraryTarget: 'commonjs2'
   },
   target: 'node',
+  externals: [nodeExternals()], // Exclude node_modules
   module: {
     rules: [
       {
@@ -22,7 +24,7 @@ module.exports = {
       },
       {
         test: /\.css$/,
-        use: ['style-loader', 'css-loader']
+        use: 'null-loader', // Use null-loader for CSS on the server
       }
     ]
   },
