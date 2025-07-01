@@ -531,9 +531,9 @@ header .blackbg.active {width:100%;}
 .pgProduct .sec2 .item {background-color:#f2f2f2; padding:40px; border-radius: 20px; transition: 0.5s;}
 .pgProduct .sec2 .t1 {font-size: 30px; font-weight: 700; line-height: 1; margin-bottom: 10px;}
 .pgProduct .sec2 .t2 {font-size: 18px; font-weight: 500; line-height: 1.2; margin-bottom:20px;}
-.pgProduct .sec2 .t3 {font-size: 16px; font-weight: 500; line-height: 1.2; margin-bottom:6px;}
-.pgProduct .sec2 .t4 {float:left; font-size: 16px; font-weight: 500; line-height: 1.2; text-align: center; margin-bottom:36px; background: #C7E0F2; border-radius: 26px; padding: 12px 30px;}
-.pgProduct .sec2 .pr {display: flex; margin-bottom:20px;}
+.pgProduct .sec2 .t3 {font-size: 16px; font-weight: 500; line-height: 1.2; margin-bottom:6px;display: none;}
+.pgProduct .sec2 .t4 {float:left; font-size: 16px; font-weight: 500; line-height: 1.2; text-align: center; margin-bottom:36px; background: #C7E0F2; border-radius: 26px; padding: 12px 30px;display: none;}
+.pgProduct .sec2 .pr {display: flex; margin-bottom:20px;opacity: 0;}
 .pgProduct .sec2 .pr .t5 {margin:0px 40px 0px 0px; font-size: 22px; font-weight: 600; line-height: 1; color: #858585; text-decoration: line-through;}
 .pgProduct .sec2 .pr .t6 {margin:0px; font-size: 22px; font-weight: 700; color: #7D65AC; line-height: 1;}
 .pgProduct .sec2 .t7 {font-size: 18px; font-weight: 600; line-height: 1; color:#3B3B3B; margin-bottom: 30px;}
