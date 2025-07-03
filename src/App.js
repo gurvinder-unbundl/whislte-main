@@ -34,6 +34,8 @@ const SmileTest = React.lazy(() => import('./components/SmileTest.js'));
 const SmileTestNew = React.lazy(() => import('./components/SmileTestNew.js'));
 const SmileTestAll = React.lazy(() => import('./components/SmileTestAll.js'));
 const SmileTestNewAll = React.lazy(() => import('./components/SmileTestNewAll.js'));
+const SmileTestNewV13Q = React.lazy(() => import('./components/SmileTestNewV13Q.js'));
+
 
 
 
@@ -59,6 +61,8 @@ const SmileAssesmentNew = React.lazy(() => import('./components/SmileAssesmentNe
 const SmileAssesment = React.lazy(() => import('./components/SmileAssesment.js'));
 const SmileAssessmentAll = React.lazy(() => import('./components/SmileAssessmentAll.js'));
 const SmileAssessmentAllNew = React.lazy(() => import('./components/SmileAssessmentAllNew.js'));
+const SmileAssessmentNewV13Q = React.lazy(() => import('./components/SmileAssessmentNewV13Q.js'));
+
 
 
 
@@ -131,6 +135,8 @@ function App() {
           <Route exact path="/smile-assessment-questionnaire" element={<SmileTestNew/>}></Route>
           <Route exact path="/smile-assessment-all-questionnaire" element={<SmileTestAll/>}></Route>
           <Route exact path="/smile-assessment-new-v1-questionnaire" element={<SmileTestNewAll/>}></Route> 
+          <Route exact path="/smile-assessment-new-v2-questionnaire" element={<SmileTestNewV13Q/>}></Route> 
+
 
 
 
@@ -151,11 +157,13 @@ function App() {
 
           
           <Route exact path="/landing-doctor" element={<LandingPageDoctor/>}></Route>
-         <Route exact path="/testimonials" element={<Testimonials/>}></Route>
+          <Route exact path="/testimonials" element={<Testimonials/>}></Route>
           <Route exact path="/smile-assessment-new" element={<SmileAssesmentNew/>}></Route>
           <Route exact path="/smile-assessment" element={<SmileAssesment/>}></Route>
           <Route exact path="/smile-assessment-all" element={<SmileAssessmentAll/>}></Route>
-           <Route exact path="/smile-assessment-new-v1" element={<SmileAssessmentAllNew/>}></Route> 
+          <Route exact path="/smile-assessment-new-v1" element={<SmileAssessmentAllNew/>}></Route> 
+          <Route exact path="/smile-assessment-new-v2" element={<SmileAssessmentNewV13Q/>}></Route> 
+
 
 
 
