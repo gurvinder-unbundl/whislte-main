@@ -119,18 +119,18 @@ const getcityList = async () => {
     try {
       // Static city data
       const cities = [
-        { city: 'Bangalore', did: '911169328345', skill: 'MetaBLR', region: '3',crm:'3' },
+        { city: 'Bangalore', did: '911169328345', skill: 'Bengaluru', region: '3',crm:'3' },
 
         // { city: 'Chandigarh', did: '911138367139', skill: 'metan', region: '1',crm:'1' },
-        { city: 'Chennai', did: '911138367176', skill: 'metas', region: '3',crm:'3' },
-        { city: 'Delhi', did: '911138367145', skill: 'metan', region: '1',crm:'1' },
-        { city: 'Faridabad', did: '911138367145', skill: 'metan', region: '1',crm:'1' },
-        { city: 'Ghaziabad', did: '911138367145', skill: 'metan', region: '1',crm:'1' },
-        { city: 'Greater Noida', did: '911138367145', skill: 'metan', region: '1',crm:'1' },
-        { city: 'Gurugram', did: '911138367145', skill: 'metan', region: '1',crm:'1' },
-        { city: 'Hyderabad', did: '911138367176', skill: 'metas', region: '3',crm:'3' },
-        { city: 'Noida', did: '911138367145', skill: 'metan', region: '1',crm:'1' },
-        { city: 'Pune', did: '911138367139', skill: 'metan', region: '2',crm:'2' }
+        { city: 'Chennai', did: '911138463442', skill: 'Tamil', region: '3',crm:'3' },
+        { city: 'Delhi', did: '911138367145', skill: 'North', region: '1',crm:'1' },
+        { city: 'Faridabad', did: '911138367145', skill: 'North', region: '1',crm:'1' },
+        { city: 'Ghaziabad', did: '911138367145', skill: 'North', region: '1',crm:'1' },
+        { city: 'Greater Noida', did: '911138367145', skill: 'North', region: '1',crm:'1' },
+        { city: 'Gurugram', did: '911138367145', skill: 'North', region: '1',crm:'1' },
+        { city: 'Hyderabad', did: '911138367176', skill: 'Telugu', region: '3',crm:'3' },
+        { city: 'Noida', did: '911138367145', skill: 'North', region: '1',crm:'1' },
+        { city: 'Pune', did: '911138367139', skill: 'North', region: '2',crm:'2' }
     ];
     
   

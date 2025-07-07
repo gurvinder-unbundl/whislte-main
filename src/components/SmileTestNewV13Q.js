@@ -449,7 +449,7 @@ const SmileTest = () => {
     const sectionItems = {
       sec1: ["adult", "teen", "parent"],
       sec2: ["overbite", "underbite", "crossbite", "teeth-gap", "crooked-teeth"],
-      sec3: ["just-started", "setup-appointment", "made-appointment"],
+      sec3: ["self-esteem", "misaligned", "improving", "straighten", "others"],
     };
 
     setSelectedItems((prevSelectedItems) => {
@@ -814,54 +814,78 @@ const SmileTest = () => {
               <section id="sec3" className="section sec1">
                 <div className="container">
                   <div className="title center">
-                    <h2>
-                      Where are you in your <span>smile journey?</span>
-                    </h2>
+                     <h2>
+                    What is your <span>primary reason</span> for considering
+                    aligners?
+                  </h2>
                   </div>
                   <div className="bx opt2">
-                    <div
-                      className={`dv ${
-                        selectedItems.includes("just-started") ? "active" : ""
-                      }`}
-                      onClick={() =>
-                        handleItemClick(
-                          "just-started",
-                          "sec3",
-                          "I've just started my research"
-                        )
-                      }
-                    >
-                      I've just started my research
-                    </div>
-                    <div
-                      className={`dv ${
-                        selectedItems.includes("setup-appointment") ? "active" : ""
-                      }`}
-                      onClick={() =>
-                        handleItemClick(
-                          "setup-appointment",
-                          "sec3",
-                          "I'd like to set up an appointment for a consultation"
-                        )
-                      }
-                    >
-                      I'd like to set up an appointment for a consultation
-                    </div>
-                    <div
-                      className={`dv ${
-                        selectedItems.includes("made-appointment") ? "active" : ""
-                      }`}
-                      onClick={() =>
-                        handleItemClick(
-                          "made-appointment",
-                          "sec3",
-                          "I've made an appointment for a consultation"
-                        )
-                      }
-                    >
-                      I've made an appointment for a consultation
-                    </div>
+                  <div
+                    className={`dv ${
+                      selectedItems.includes("self-esteem") ? "active" : ""
+                    }`}
+                    onClick={() =>
+                      handleItemClick(
+                        "self-esteem",
+                        "sec3",
+                        "Boosting confidence and self-esteem"
+                      )
+                    }
+                  >
+                    Boosting confidence and self-esteem
                   </div>
+                  <div
+                    className={`dv ${
+                      selectedItems.includes("misaligned") ? "active" : ""
+                    }`}
+                    onClick={() =>
+                      handleItemClick(
+                        "misaligned",
+                        "sec3",
+                        "Correcting misaligned teeth for improved oral health and better facial beauty."
+                      )
+                    }
+                  >
+                    Correcting misaligned teeth for improved oral health and
+                    better facial beauty.
+                  </div>
+                  <div
+                    className={`dv ${
+                      selectedItems.includes("improving") ? "active" : ""
+                    }`}
+                    onClick={() =>
+                      handleItemClick(
+                        "improving",
+                        "sec3",
+                        "Improving speech clarity and pronunciation"
+                      )
+                    }
+                  >
+                    Improving speech clarity and pronunciation
+                  </div>
+                  <div
+                    className={`dv ${
+                      selectedItems.includes("straighten") ? "active" : ""
+                    }`}
+                    onClick={() =>
+                      handleItemClick(
+                        "straighten",
+                        "sec3",
+                        "Straighten teeth without being visible"
+                      )
+                    }
+                  >
+                    Straighten teeth without being visible
+                  </div>
+                  <div
+                    className={`dv ${
+                      selectedItems.includes("others") ? "active" : ""
+                    }`}
+                    onClick={() => handleItemClick("others", "sec3", "Others")}
+                  >
+                    Others
+                  </div>
+                </div>
                 </div>
               </section>
             )}
