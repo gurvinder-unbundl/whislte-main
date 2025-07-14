@@ -2,15 +2,15 @@ import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 const PageNotFound = () => {
-    const navigate = useNavigate();
+    // const navigate = useNavigate();
 
-    useEffect(() => {
-        const redirectTimeout = setTimeout(() => {
-            navigate('/');
-        }, 2500); 
+    // useEffect(() => {
+    //     const redirectTimeout = setTimeout(() => {
+    //         navigate('/');
+    //     }, 2500); 
 
-        return () => clearTimeout(redirectTimeout);
-    }, [navigate]);
+    //     return () => clearTimeout(redirectTimeout);
+    // }, [navigate]);
 
     return (
         <div className="flex-container">
