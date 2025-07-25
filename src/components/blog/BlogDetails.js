@@ -103,7 +103,7 @@ const BlogListing = () => {
       
       try {
         const blogListResponse = await axios.get(
-          `${process.env.REACT_APP_API_URL}BlogByCategory/${blogData.type_name}`
+          `${process.env.REACT_APP_API_URL}BlogByCategory/${blogData.blog_slug}`
         );
         
         if (blogListResponse.data && blogListResponse.data.data) {
@@ -187,7 +187,7 @@ const BlogListing = () => {
               <Link to="/blog">Blog</Link>
             </div>
             <div className="dv">
-              <Link to={`/blog/${blogData?.type_name.toLowerCase()}`}>
+              <Link to={`/blog/${blogData?.blog_slug}`}>
                 {blogData?.type_name}
               </Link>
             </div>
@@ -330,7 +330,7 @@ const BlogListing = () => {
                             <div className="dv">
                               <div className="pc">
                                 <a
-                                  href={`/blog/${blog?.type_name.toLowerCase()}/${
+                                  href={`/blog/${blog?.blog_slug}/${
                                     blog?.slug
                                   }`}
                                 >
@@ -347,7 +347,7 @@ const BlogListing = () => {
                             <div className="tx">
                               <a
                                 style={{ color: "#000000" }}
-                                href={`/blog/${blog?.type_name.toLowerCase()}/${
+                                href={`/blog/${blog?.blog_slug}/${
                                   blog?.slug
                                 }`}
                               >
@@ -389,7 +389,7 @@ const BlogListing = () => {
                             )}
                             <Link
                               className="lk"
-                              to={`/blog/${blog?.type_name.toLowerCase()}/${
+                              to={`/blog/${blog?.blog_slug}/${
                                 blog?.slug
                               }`}
                             >
