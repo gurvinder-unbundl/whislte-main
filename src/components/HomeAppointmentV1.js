@@ -80,7 +80,7 @@ const LandingPagenew = () => {
 };
 
   const headingText = 'Book 3D Teeth Scan';
-  const headingSubText = 'Free till 31<sup>st</sup> July*'
+  const headingSubText = 'Free till 31<sup>st</sup> August*'
   const consentText = 'I hereby consent to receive calls / messages from Whistle and its partners and override DND settings.';
  const data = [
   {
