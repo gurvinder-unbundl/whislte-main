@@ -2,6 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { ConfigProvider } from './components/ConfigContext.js';
 import './index.css';
+import './Reset.css';
+import './Style.css';
+import './Custom.css';
+import "./Sitemap.css";
 import App from './App.js';
 import reportWebVitals from './reportWebVitals.js';
 

@@ -3,10 +3,6 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 
 // import './App.css';
-import './Reset.css';
-import './Style.css';
-import './Custom.css';
-import "./Sitemap.css";
 import ScrollToTop from './components/ScrollToTop.js';
 import useDocumentTitle from './components/useDocumentTitle.js';
 import { useConfig } from './components/ConfigContext.js';
